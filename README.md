@@ -1,4 +1,4 @@
-# Your Name — Portfolio Site
+# Dylan Mitchell — Portfolio Site
 
 A static resume/portfolio site: about section, and horizontally-scrolling
 project and experience cards that each link to their own detail page.
