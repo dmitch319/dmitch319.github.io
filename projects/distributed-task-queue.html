@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Distributed task queue from scratch — Your Name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="mark" href="../index.html">yourname</a>
+  <nav>
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects">Projects</a>
+    <a href="../index.html#experience">Experience</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="detail-header">
+    <a class="back-link" href="../index.html#projects">← back to projects</a>
+    <div class="card-meta">2024 · personal project</div>
+    <h1>Distributed task queue from scratch</h1>
+    <div class="tags">
+      <span>Go</span><span>Redis</span><span>Docker</span><span>gRPC</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <h2>What it is</h2>
+    <p>
+      A Redis-backed background job queue with worker pools, retries with
+      backoff, dead-lettering, and a small dashboard — built to actually
+      understand how systems like Sidekiq or Celery work under the hood,
+      rather than to replace them.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      Producers push jobs onto a Redis list; a pool of Go workers pop jobs
+      with a blocking call, execute them, and ack or requeue with
+      exponential backoff on failure. Jobs that fail past a retry limit
+      move to a dead-letter list for manual inspection. A small dashboard
+      served over gRPC-web shows queue depth, throughput, and failed jobs
+      in real time.
+    </p>
+
+    <h2>The interesting part</h2>
+    <ul>
+      <li>Making retries idempotent-safe required pushing a job ID and attempt count through the whole pipeline, not just relying on at-least-once delivery.</li>
+      <li>A naive polling loop was fine at low volume but wasted enough CPU that I switched to Redis's blocking pop commands.</li>
+      <li>The dashboard was more useful for debugging my own bugs during development than as a "feature."</li>
+    </ul>
+
+    <h2>What I'd do differently</h2>
+    <p>
+      I'd add per-job priority levels — right now everything is FIFO, which
+      was fine for testing but isn't realistic for most production use
+      cases I've since read about.
+    </p>
+
+    <div class="detail-actions">
+      <a href="https://github.com/yourhandle/distributed-task-queue" target="_blank" rel="noopener">View code on GitHub</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Your Name. Source on GitHub.</p>
+    <div class="foot-links">
+      <a href="mailto:you@example.com">Email</a>
+      <a href="https://github.com/yourhandle" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

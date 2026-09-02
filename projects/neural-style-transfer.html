@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Real-time neural style transfer — Your Name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="mark" href="../index.html">yourname</a>
+  <nav>
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects">Projects</a>
+    <a href="../index.html#experience">Experience</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="detail-header">
+    <a class="back-link" href="../index.html#projects">← back to projects</a>
+    <div class="card-meta">2025 · personal project</div>
+    <h1>Real-time neural style transfer</h1>
+    <div class="tags">
+      <span>PyTorch</span><span>ONNX Runtime Web</span><span>React</span><span>WebGL</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <h2>What it is</h2>
+    <p>
+      A style-transfer model that runs entirely in the browser, fast enough
+      to apply to a live webcam feed rather than a single uploaded photo.
+      No server round-trip — the model runs client-side via ONNX Runtime
+      Web, so there's no per-request cost and it works offline once loaded.
+    </p>
+
+    <h2>How it works</h2>
+    <p>
+      I trained a small feed-forward transformation network (a compressed
+      version of the classic Johnson et al. architecture) on a handful of
+      target styles, then exported it to ONNX and quantized it to shrink
+      the model enough to load quickly on a normal connection. A React
+      frontend grabs webcam frames onto a canvas, runs inference per frame,
+      and paints the styled output back out — averaging around 18–24 fps on
+      a mid-range laptop.
+    </p>
+
+    <h2>The interesting part</h2>
+    <ul>
+      <li>Getting inference under one frame's budget meant trimming the network down from ~1.7M to ~340K parameters without losing the style noticeably.</li>
+      <li>Quantizing to int8 cut load time by more than half but introduced visible banding on smooth gradients — fixed with a light dithering pass.</li>
+      <li>Frame pacing turned out to matter more than raw model speed for how "live" it felt.</li>
+    </ul>
+
+    <h2>What I'd do differently</h2>
+    <p>
+      I'd move the preprocessing (resize/normalize) into a WebGL shader
+      instead of doing it on the CPU — right now it's the second-biggest
+      chunk of the per-frame budget after inference itself.
+    </p>
+
+    <div class="detail-actions">
+      <a href="https://github.com/yourhandle/neural-style-transfer" target="_blank" rel="noopener">View code on GitHub</a>
+      <a href="#" target="_blank" rel="noopener">Live demo</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Your Name. Source on GitHub.</p>
+    <div class="foot-links">
+      <a href="mailto:you@example.com">Email</a>
+      <a href="https://github.com/yourhandle" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

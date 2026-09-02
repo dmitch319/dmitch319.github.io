@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Research Assistant, ML Lab — Your Name</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/style.css" />
+</head>
+<body>
+
+<header class="site-header">
+  <a class="mark" href="../index.html">yourname</a>
+  <nav>
+    <a href="../index.html#about">About</a>
+    <a href="../index.html#projects">Projects</a>
+    <a href="../index.html#experience">Experience</a>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="detail-header">
+    <a class="back-link" href="../index.html#experience">← back to experience</a>
+    <div class="card-meta">2024 – present · part-time · Your University</div>
+    <h1>Research Assistant, ML Lab</h1>
+    <div class="tags">
+      <span>PyTorch</span><span>Slurm</span><span>Weights &amp; Biases</span>
+    </div>
+  </div>
+
+  <div class="detail-body">
+    <h2>What I work on</h2>
+    <p>
+      Support a lab working on parameter-efficient fine-tuning methods for
+      language models. My work is split between infrastructure — keeping
+      experiments running smoothly on the university's shared cluster —
+      and running the experiments themselves.
+    </p>
+
+    <h2>Highlights</h2>
+    <ul>
+      <li>Built a shared data pipeline that turns raw datasets into cluster-ready shards, cutting a task that used to take each grad student an afternoon down to one command.</li>
+      <li>Wrote a small experiment-tracking wrapper around Weights &amp; Biases so the lab's Slurm jobs auto-log configs, checkpoints, and GPU utilization consistently.</li>
+      <li>Ran a sweep comparing three low-rank adaptation variants across model sizes, which fed directly into a paper currently under review.</li>
+    </ul>
+
+    <h2>What I learned</h2>
+    <p>
+      A lot about the gap between a method working in a notebook and a
+      method working reliably across a hundred queued cluster jobs run by
+      four different people. Reproducibility took as much engineering
+      effort as the research ideas themselves.
+    </p>
+
+    <div class="detail-actions">
+      <a href="mailto:you@example.com">Ask me about it</a>
+    </div>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Built by Your Name. Source on GitHub.</p>
+    <div class="foot-links">
+      <a href="mailto:you@example.com">Email</a>
+      <a href="https://github.com/yourhandle" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://linkedin.com/in/yourhandle" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
