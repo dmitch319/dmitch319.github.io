@@ -402,49 +402,49 @@
 
             <rect x="30" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="30" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="55" y="60" class="diagram-node-title" text-anchor="start">Process Management</text>
-            <text x="55" y="84" class="diagram-node-sub" text-anchor="start">createv1 / createv2</text>
+            <text x="135" y="60" class="diagram-node-title">Process Management</text>
+            <text x="135" y="84" class="diagram-node-sub">createv1 / createv2</text>
 
             <rect x="395" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="395" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="420" y="60" class="diagram-node-title" text-anchor="start">Process State</text>
-            <text x="420" y="84" class="diagram-node-sub" text-anchor="start">proctab / PR_READY</text>
+            <text x="500" y="60" class="diagram-node-title">Process State</text>
+            <text x="500" y="84" class="diagram-node-sub">proctab / PR_READY</text>
 
             <rect x="760" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="760" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="785" y="60" class="diagram-node-title" text-anchor="start">Scheduler</text>
-            <text x="785" y="84" class="diagram-node-sub" text-anchor="start">resched / readylist</text>
+            <text x="865" y="60" class="diagram-node-title">Scheduler</text>
+            <text x="865" y="84" class="diagram-node-sub">resched / readylist</text>
 
             <path d="M240 68H395" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
             <path d="M605 68H760" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
 
             <rect x="30" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="30" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="55" y="215" class="diagram-node-title" text-anchor="start">Synchronization</text>
-            <text x="55" y="239" class="diagram-node-sub" text-anchor="start">semaphores / waits</text>
+            <text x="135" y="215" class="diagram-node-title">Synchronization</text>
+            <text x="135" y="239" class="diagram-node-sub">semaphores / waits</text>
 
             <rect x="395" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="395" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="420" y="215" class="diagram-node-title" text-anchor="start">Resource Graph</text>
-            <text x="420" y="239" class="diagram-node-sub" text-anchor="start">process ↔ semaphore</text>
+            <text x="500" y="215" class="diagram-node-title">Resource Graph</text>
+            <text x="500" y="239" class="diagram-node-sub">process ↔ semaphore</text>
 
             <rect x="760" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="760" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="785" y="215" class="diagram-node-title" text-anchor="start">Deadlock Detector</text>
-            <text x="785" y="239" class="diagram-node-sub" text-anchor="start">detect_deadlock()</text>
+            <text x="865" y="215" class="diagram-node-title">Deadlock Detector</text>
+            <text x="865" y="239" class="diagram-node-sub">detect_deadlock()</text>
 
             <path d="M240 223H395" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
             <path d="M605 223H760" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
 
             <rect x="205" y="340" width="210" height="62" rx="4" class="diagram-node-box"></rect>
             <rect x="205" y="340" width="7" height="62" class="diagram-accent-bar"></rect>
-            <text x="230" y="367" class="diagram-node-title" text-anchor="start">Memory Ownership</text>
-            <text x="230" y="388" class="diagram-node-sub" text-anchor="start">gc_getmem / gc_freemem</text>
+            <text x="310" y="367" class="diagram-node-title">Memory Ownership</text>
+            <text x="310" y="388" class="diagram-node-sub">gc_getmem / gc_freemem</text>
 
             <rect x="585" y="340" width="210" height="62" rx="4" class="diagram-node-box"></rect>
             <rect x="585" y="340" width="7" height="62" class="diagram-accent-bar"></rect>
-            <text x="610" y="367" class="diagram-node-title" text-anchor="start">Process Lifetime</text>
-            <text x="610" y="388" class="diagram-node-sub" text-anchor="start">allocation → release</text>
+            <text x="690" y="367" class="diagram-node-title">Process Lifetime</text>
+            <text x="690" y="388" class="diagram-node-sub">allocation → release</text>
 
             <path d="M500 106V185" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
             <path d="M500 261V340" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
@@ -551,16 +551,16 @@ pushsp = saddr;
 
             <rect x="25" y="72" width="190" height="76" rx="4" class="diagram-node-box"></rect>
             <rect x="25" y="72" width="7" height="76" class="diagram-accent-bar"></rect>
-            <text x="50" y="102" class="diagram-node-title" text-anchor="start">resched()</text>
-            <text x="50" y="126" class="diagram-node-sub" text-anchor="start">interrupts disabled</text>
+            <text x="120" y="102" class="diagram-node-title">resched()</text>
+            <text x="120" y="126" class="diagram-node-sub">interrupts disabled</text>
 
             <path d="M215 110H310" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
 
             <rect x="310" y="52" width="210" height="116" rx="4" class="diagram-node-box"></rect>
-            <text x="335" y="82" class="diagram-node-title" text-anchor="start">Reschedule reason</text>
-            <text x="335" y="109" class="diagram-branch-label" text-anchor="start">CPU_RESCHED</text>
-            <text x="335" y="133" class="diagram-branch-label" text-anchor="start">IO_RESCHED</text>
-            <text x="335" y="157" class="diagram-branch-label" text-anchor="start">PREEMPT_RESCHED</text>
+            <text x="415" y="82" class="diagram-node-title">Reschedule reason</text>
+            <text x="415" y="109" class="diagram-branch-label">CPU_RESCHED</text>
+            <text x="415" y="133" class="diagram-branch-label">IO_RESCHED</text>
+            <text x="415" y="157" class="diagram-branch-label">PREEMPT_RESCHED</text>
 
             <path d="M520 82H610" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
             <path d="M520 110H610" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
@@ -568,11 +568,11 @@ pushsp = saddr;
 
             <rect x="610" y="35" width="345" height="150" rx="4" class="diagram-node-box"></rect>
             <rect x="610" y="35" width="7" height="150" class="diagram-accent-bar"></rect>
-            <text x="635" y="64" class="diagram-node-title" text-anchor="start">Update process state</text>
-            <text x="635" y="91" class="diagram-node-sub" text-anchor="start">CPU → prio_cpu + reset slice</text>
-            <text x="635" y="117" class="diagram-node-sub" text-anchor="start">I/O → prio_io + reset slice</text>
-            <text x="635" y="143" class="diagram-node-sub" text-anchor="start">Preempt → preserve slice</text>
-            <text x="635" y="169" class="diagram-node-sub" text-anchor="start">enqueue → choose highest priority</text>
+            <text x="783" y="64" class="diagram-node-title">Update process state</text>
+            <text x="783" y="91" class="diagram-node-sub">CPU → prio_cpu + reset slice</text>
+            <text x="783" y="117" class="diagram-node-sub">I/O → prio_io + reset slice</text>
+            <text x="783" y="143" class="diagram-node-sub">Preempt → preserve slice</text>
+            <text x="783" y="169" class="diagram-node-sub">enqueue → choose highest priority</text>
           </svg>
         </div>
 
@@ -648,23 +648,23 @@ currpid = dequeue(readylist);</code></pre></div>
 
             <rect x="35" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="35" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="60" y="94" class="diagram-node-title" text-anchor="start">Process A</text>
-            <text x="60" y="117" class="diagram-node-sub" text-anchor="start">REQUEST_EDGE</text>
+            <text x="120" y="94" class="diagram-node-title">Process A</text>
+            <text x="120" y="117" class="diagram-node-sub">REQUEST_EDGE</text>
 
             <rect x="310" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="310" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="335" y="94" class="diagram-node-title" text-anchor="start">Semaphore 1</text>
-            <text x="335" y="117" class="diagram-node-sub" text-anchor="start">ASSIGN_EDGE</text>
+            <text x="395" y="94" class="diagram-node-title">Semaphore 1</text>
+            <text x="395" y="117" class="diagram-node-sub">ASSIGN_EDGE</text>
 
             <rect x="585" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="585" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="610" y="94" class="diagram-node-title" text-anchor="start">Process B</text>
-            <text x="610" y="117" class="diagram-node-sub" text-anchor="start">REQUEST_EDGE</text>
+            <text x="670" y="94" class="diagram-node-title">Process B</text>
+            <text x="670" y="117" class="diagram-node-sub">REQUEST_EDGE</text>
 
             <rect x="825" y="65" width="140" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="825" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="850" y="94" class="diagram-node-title" text-anchor="start">Semaphore 2</text>
-            <text x="850" y="117" class="diagram-node-sub" text-anchor="start">held by A</text>
+            <text x="895" y="94" class="diagram-node-title">Semaphore 2</text>
+            <text x="895" y="117" class="diagram-node-sub">held by A</text>
 
             <path d="M205 100H310" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
             <path d="M480 100H585" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
@@ -844,28 +844,28 @@ while (curr != NULL &&
 
             <rect x="20" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="20" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="45" y="89" class="diagram-node-title" text-anchor="start">Kernel change</text>
-            <text x="45" y="112" class="diagram-node-sub" text-anchor="start">modify subsystem</text>
+            <text x="105" y="89" class="diagram-node-title">Kernel change</text>
+            <text x="105" y="112" class="diagram-node-sub">modify subsystem</text>
 
             <rect x="225" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="225" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="250" y="89" class="diagram-node-title" text-anchor="start">Build / boot</text>
-            <text x="250" y="112" class="diagram-node-sub" text-anchor="start">run XINU</text>
+            <text x="310" y="89" class="diagram-node-title">Build / boot</text>
+            <text x="310" y="112" class="diagram-node-sub">run XINU</text>
 
             <rect x="430" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="430" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="455" y="89" class="diagram-node-title" text-anchor="start">Targeted test</text>
-            <text x="455" y="112" class="diagram-node-sub" text-anchor="start">state / behavior</text>
+            <text x="515" y="89" class="diagram-node-title">Targeted test</text>
+            <text x="515" y="112" class="diagram-node-sub">state / behavior</text>
 
             <rect x="635" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="635" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="660" y="89" class="diagram-node-title" text-anchor="start">Measure</text>
-            <text x="660" y="112" class="diagram-node-sub" text-anchor="start">timing / output</text>
+            <text x="720" y="89" class="diagram-node-title">Measure</text>
+            <text x="720" y="112" class="diagram-node-sub">timing / output</text>
 
             <rect x="840" y="60" width="140" height="70" rx="4" class="diagram-node-box"></rect>
             <rect x="840" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
-            <text x="865" y="89" class="diagram-node-title" text-anchor="start">Refine</text>
-            <text x="865" y="112" class="diagram-node-sub" text-anchor="start">repeat</text>
+            <text x="910" y="89" class="diagram-node-title">Refine</text>
+            <text x="910" y="112" class="diagram-node-sub">repeat</text>
 
             <path d="M190 95H225" class="diagram-edge" marker-end="url(#test-arrow)"></path>
             <path d="M395 95H430" class="diagram-edge" marker-end="url(#test-arrow)"></path>
