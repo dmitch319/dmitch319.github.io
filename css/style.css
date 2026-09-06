@@ -433,85 +433,103 @@ section.block {
   box-shadow: 3px 3px 0 var(--ink);
 }
 
-.workflow {
-  margin: 3rem 0;
-  padding: 2rem;
-  border: 1px solid var(--border-color);
-  border-radius: 12px;
-  background: var(--surface-color);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.75rem;
+/* ==========================================================================
+   Flow diagrams — inline SVG, reusable on any detail page.
+   Wrap markup:
+     <div class="diagram-wrap">
+       <p class="diagram-caption">// caption text</p>
+       <svg class="diagram-svg" viewBox="0 0 W H"> ... </svg>
+     </div>
+   Give box rects class="diagram-node-box" (optionally
+   "diagram-node-box accent-top" for the fan-out/destination tier), titles
+   class="diagram-node-title", subtitles class="diagram-node-sub", edges
+   class="diagram-edge" (marker-end="url(#diagram-arrow)"), and small callouts
+   class="diagram-branch-label".
+   ========================================================================== */
+.diagram-wrap {
+  background: var(--panel);
+  border: 1.5px solid var(--line);
+  border-radius: var(--radius);
+  padding: 30px 22px 22px;
+  margin: 32px 0 42px;
 }
 
-.workflow-node {
-  width: min(100%, 280px);
-  padding: 1.25rem;
-  border: 1px solid var(--border-color);
-  border-radius: 10px;
-  background: var(--background-color);
-  text-align: center;
-  transition: transform 0.2s ease, border-color 0.2s ease;
+.diagram-caption {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--accent);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  margin: 0 0 18px;
 }
 
-.workflow-node:hover {
-  transform: translateY(-2px);
-  border-color: var(--text-color);
-}
-
-.workflow-node strong {
+.diagram-svg {
   display: block;
-  margin: 0.35rem 0;
-  font-size: 1rem;
+  width: 100%;
+  height: auto;
 }
 
-.workflow-node small {
-  display: block;
-  color: var(--muted-text);
+.diagram-node-box {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.diagram-node-box.accent-top {
+  fill: var(--bg);
+}
+
+.diagram-accent-bar {
+  fill: var(--accent);
+}
+
+.diagram-node-title {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 16px;
+  fill: var(--ink);
+  text-anchor: middle;
+}
+
+.diagram-node-sub {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  fill: var(--ink-soft);
+  text-anchor: middle;
+}
+
+.diagram-edge {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  fill: none;
+}
+
+.diagram-arrowhead {
+  fill: var(--ink);
+}
+
+.diagram-branch-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  fill: var(--accent);
+  text-anchor: middle;
+}
+
+/* ==========================================================================
+   Code blocks — for the rare case plain code/output is clearer than a diagram
+   ========================================================================== */
+.code-block {
+  background: var(--ink);
+  color: #e9ebe6;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin: 28px 0;
+  overflow-x: auto;
+}
+
+.code-block pre {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 13.5px;
   line-height: 1.5;
-}
-
-.workflow-label {
-  display: block;
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.65rem;
-  letter-spacing: 0.12em;
-  color: var(--muted-text);
-}
-
-.workflow-arrow,
-.workflow-arrow-down {
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 1.25rem;
-  color: var(--muted-text);
-}
-
-.workflow-branch {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  width: 100%;
-}
-
-.workflow-children {
-  display: flex;
-  justify-content: center;
-  gap: 1rem;
-  width: 100%;
-}
-
-.workflow-children .workflow-node {
-  max-width: 240px;
-}
-
-@media (max-width: 700px) {
-  .workflow {
-    padding: 1rem;
-  }
-
-  .workflow-children {
-    flex-direction: column;
-    align-items: center;
-  }
 }
