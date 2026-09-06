@@ -1,0 +1,57 @@
+<div class="workflow">
+  <div class="workflow-node source">
+    <span class="workflow-label">HR SOURCE</span>
+    <strong>Paylocity Export</strong>
+    <small>Daily employee data</small>
+  </div>
+
+  <div class="workflow-arrow">→</div>
+
+  <div class="workflow-node">
+    <span class="workflow-label">PROCESSING</span>
+    <strong>Windows C#/.NET Service</strong>
+    <small>Monitors export folder<br>Runs every 15 minutes</small>
+  </div>
+
+  <div class="workflow-arrow">→</div>
+
+  <div class="workflow-node">
+    <span class="workflow-label">AUTOMATION</span>
+    <strong>Python + Pandas</strong>
+    <small>Processes & transforms HR data</small>
+  </div>
+
+  <div class="workflow-arrow">→</div>
+
+  <div class="workflow-node">
+    <span class="workflow-label">DATA</span>
+    <strong>SQL Database</strong>
+    <small>Employee information</small>
+  </div>
+
+  <div class="workflow-arrow">→</div>
+
+  <div class="workflow-node">
+    <span class="workflow-label">IDENTITY</span>
+    <strong>Active Directory</strong>
+    <small>Accounts, titles, departments</small>
+  </div>
+
+  <div class="workflow-branch">
+    <div class="workflow-arrow-down">↓</div>
+
+    <div class="workflow-children">
+      <div class="workflow-node">
+        <span class="workflow-label">MICROSOFT</span>
+        <strong>Entra ID</strong>
+        <small>Synced through<br>Entra Connect</small>
+      </div>
+
+      <div class="workflow-node">
+        <span class="workflow-label">EMAIL</span>
+        <strong>Exchange</strong>
+        <small>Mailbox provisioning<br>& shared mailboxes</small>
+      </div>
+    </div>
+  </div>
+</div>
