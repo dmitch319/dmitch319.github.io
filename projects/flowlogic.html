@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FlowLogic — a Java and JavaFX traffic flow simulator for visually designing road networks and simulating vehicle behavior.">
+  <title>FlowLogic — Traffic Flow Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #e9ebe6;
+      --panel: #f5f5f1;
+      --ink: #1b1f23;
+      --ink-soft: #4a5158;
+      --line: #1b1f23;
+      --accent: #3457d5;
+      --accent-soft: #dde3fb;
+      --warn: #e8a33d;
+      --warn-soft: #fbead2;
+      --radius: 4px;
+      --max-w: 1100px;
+      --gap: 24px;
+      --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 28px; }
+
+    .site-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 28px; max-width: var(--max-w); margin: 0 auto;
+    }
+    .site-header .mark {
+      font-family: var(--font-display); font-weight: 600; font-size: 20px;
+      text-decoration: none; letter-spacing: -0.01em;
+    }
+    .site-header nav a {
+      text-decoration: none; font-size: 15px; color: var(--ink-soft);
+      margin-left: 26px; border-bottom: 1px solid transparent;
+      padding-bottom: 2px; transition: border-color .15s ease, color .15s ease;
+    }
+    .site-header nav a:hover { color: var(--ink); border-color: var(--ink); }
+
+    .detail-header {
+      padding: 46px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+    .back-link {
+      display: inline-block; font-family: var(--font-mono); font-size: 13px;
+      text-decoration: none; color: var(--ink-soft); margin-bottom: 26px;
+    }
+    .back-link:hover { color: var(--ink); }
+    .detail-header .card-meta {
+      font-family: var(--font-mono); font-size: 13px; color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .detail-header h1 {
+      font-family: var(--font-display); font-size: clamp(38px, 6vw, 58px);
+      font-weight: 600; letter-spacing: -0.02em; margin: 0 0 16px;
+      line-height: 1.02;
+    }
+    .lede {
+      max-width: 72ch; color: var(--ink-soft); font-size: 19px; margin: 0 0 22px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .tags span {
+      font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line);
+      border-radius: 3px; padding: 3px 8px; background: var(--panel);
+    }
+
+    section.block { padding: 64px 0; }
+    .section-head {
+      display: flex; align-items: baseline; gap: 18px; margin: 0 0 30px;
+      border-top: 1px solid var(--line); padding-top: 14px;
+    }
+    .section-head h2 {
+      font-family: var(--font-display); font-size: 30px; font-weight: 600;
+      margin: 0; letter-spacing: -0.01em;
+    }
+    .section-head .count {
+      font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft);
+    }
+
+    .overview-grid {
+      display: grid; grid-template-columns: 1.45fr .8fr; gap: 46px; align-items: start;
+    }
+    .detail-body { max-width: 72ch; }
+    .detail-body h3 {
+      font-family: var(--font-display); font-size: 22px; margin: 34px 0 10px;
+    }
+    .detail-body p, .detail-body li { color: var(--ink-soft); font-size: 16.5px; }
+    .detail-body p { margin: 0 0 17px; }
+    .detail-body ul { padding-left: 20px; }
+
+    .fact-panel {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .fact-panel h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 16px;
+    }
+    .fact { border-top: 1px solid #a7aba8; padding: 11px 0; }
+    .fact:first-of-type { border-top: 0; padding-top: 0; }
+    .fact-label {
+      display: block; font-family: var(--font-mono); font-size: 11px;
+      color: var(--accent); margin-bottom: 2px;
+    }
+    .fact-value { font-size: 15px; }
+
+    .diagram-wrap {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 30px 22px 22px;
+      margin: 32px 0 42px; overflow: hidden;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .02em; margin: 0 0 18px;
+    }
+    .diagram-svg { display: block; width: 100%; height: auto; min-width: 650px; }
+    .diagram-node-box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+    .diagram-accent-bar { fill: var(--accent); }
+    .diagram-node-title {
+      font-family: var(--font-display); font-weight: 600; font-size: 16px;
+      fill: var(--ink); text-anchor: middle;
+    }
+    .diagram-node-sub {
+      font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-soft);
+      text-anchor: middle;
+    }
+    .diagram-edge { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+    .diagram-arrowhead { fill: var(--ink); }
+    .diagram-branch-label {
+      font-family: var(--font-mono); font-size: 11px; fill: var(--accent);
+      text-anchor: middle;
+    }
+
+    .architecture-note {
+      background: var(--warn-soft); border: 1px solid var(--line);
+      padding: 15px 17px; font-size: 15px; margin-top: 26px;
+    }
+    .architecture-note strong { font-family: var(--font-display); }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+    }
+    .feature {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 21px; min-height: 185px;
+    }
+    .feature-number {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .feature h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 8px;
+    }
+    .feature p { font-size: 15px; color: var(--ink-soft); margin: 0; }
+
+    .algorithm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin-top: 24px;
+    }
+    .algorithm {
+      border-top: 2px solid var(--ink); padding-top: 13px;
+    }
+    .algorithm h3 {
+      font-family: var(--font-display); font-size: 19px; margin: 0 0 7px;
+    }
+    .algorithm p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    .code-block {
+      background: var(--ink); color: #e9ebe6; border-radius: var(--radius);
+      padding: 18px 20px; margin: 28px 0; overflow-x: auto;
+    }
+    .code-block pre {
+      margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.5;
+    }
+    .code-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin: 30px 0 8px;
+    }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin: 28px 0;
+    }
+    .stat {
+      background: var(--panel); border: 1.5px solid var(--line);
+      padding: 18px; min-height: 112px;
+    }
+    .stat .value {
+      font-family: var(--font-display); font-size: 26px; font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .stat .label { color: var(--ink-soft); font-size: 13px; }
+
+    .state-flow {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 26px 0 32px;
+    }
+    .state {
+      font-family: var(--font-mono); font-size: 11px;
+      border: 1px solid var(--line); background: var(--panel);
+      padding: 8px 10px; border-radius: 3px;
+    }
+    .state-arrow { color: var(--accent); font-family: var(--font-mono); }
+
+    .closing {
+      border-top: 1px solid var(--line); padding-top: 22px; margin-top: 48px;
+      color: var(--ink-soft); font-size: 16px;
+    }
+
+    .detail-actions {
+      margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap;
+    }
+    .detail-actions a {
+      text-decoration: none; font-size: 14px; border: 1px solid var(--line);
+      padding: 9px 16px; border-radius: var(--radius); background: var(--panel);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .detail-actions a:hover {
+      transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line); padding: 30px 0 60px; margin-top: 20px;
+    }
+    .site-footer .wrap {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .site-footer p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+    .site-footer a { text-decoration: none; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @media (max-width: 800px) {
+      .overview-grid { grid-template-columns: 1fr; gap: 30px; }
+      .algorithm-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .wrap { padding: 0 20px; }
+      .site-header { padding: 18px 20px; }
+      .site-header nav { display: none; }
+      section.block { padding: 48px 0; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .detail-header h1 { font-size: 40px; }
+      .diagram-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="mark" href="../index.html">Dylan Mitchell</a>
+    <nav aria-label="Primary navigation">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <header class="detail-header">
+        <a class="back-link" href="../index.html#projects">← Back to projects</a>
+        <div class="card-meta">PROJECT / 2025</div>
+        <h1>FlowLogic</h1>
+        <p class="lede">
+          A visual traffic-flow simulator that lets users construct road networks,
+          route vehicles through them, and observe how traffic controls and vehicle
+          behavior affect the resulting simulation.
+        </p>
+        <div class="tags" aria-label="Technologies">
+          <span>Java</span>
+          <span>JavaFX</span>
+          <span>Algorithms</span>
+          <span>Simulation</span>
+          <span>Graph Modeling</span>
+        </div>
+      </header>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>What I built</h2>
+          <span class="count">01 / 05</span>
+        </div>
+
+        <div class="overview-grid">
+          <div class="detail-body">
+            <p>
+              FlowLogic is a traffic-network design and simulation application built
+              around a grid-based map editor. Instead of requiring users to describe
+              a road network through configuration files, the application provides a
+              visual JavaFX interface where roads, intersections, buildings, parking
+              lots, hazards, and other map objects can be placed and edited directly.
+            </p>
+            <p>
+              Once a map is ready, the backend converts the directional road network
+              into a weighted graph. Individual vehicles receive randomized starting
+              points and destinations, then use Dijkstra's algorithm to find a route
+              through the network. The simulation advances those vehicles through
+              frames while modeling speed, following distance, intersections, traffic
+              lights, stop signs, turns, and roundabouts.
+            </p>
+            <p>
+              The result is a project that combines GUI engineering, object-oriented
+              modeling, graph algorithms, state-machine behavior, and real-time
+              visualization in one system.
+            </p>
+          </div>
+
+          <aside class="fact-panel">
+            <h3>At a glance</h3>
+            <div class="fact">
+              <span class="fact-label">TEAM</span>
+              <span class="fact-value">Team 18</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">MY ROLE</span>
+              <span class="fact-value">Software / simulation development</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">FRONTEND</span>
+              <span class="fact-value">JavaFX</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">CORE LOGIC</span>
+              <span class="fact-value">Java</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">ROUTING</span>
+              <span class="fact-value">Weighted Dijkstra</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">MODEL</span>
+              <span class="fact-value">Grid → graph → vehicle simulation</span>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>System architecture</h2>
+          <span class="count">02 / 05</span>
+        </div>
+
+        <p style="max-width:72ch;color:var(--ink-soft);">
+          The application separates the visual editor from the simulation engine.
+          The grid is the shared model: the UI edits it, the traffic controller
+          interprets it as a graph, and the simulation produces frames that the UI
+          renders.
+        </p>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// FlowLogic execution path</p>
+          <svg class="diagram-svg" viewBox="0 0 1040 330" role="img" aria-label="FlowLogic architecture diagram">
+            <defs>
+              <marker id="diagram-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="25" y="110" width="150" height="86" rx="4" class="diagram-node-box"></rect>
+            <text x="100" y="141" class="diagram-node-title">JavaFX UI</text>
+            <text x="100" y="163" class="diagram-node-sub">map editor</text>
+            <text x="100" y="179" class="diagram-node-sub">simulation display</text>
+
+            <rect x="225" y="110" width="150" height="86" rx="4" class="diagram-node-box"></rect>
+            <rect x="225" y="110" width="150" height="5" class="diagram-accent-bar"></rect>
+            <text x="300" y="141" class="diagram-node-title">Grid</text>
+            <text x="300" y="163" class="diagram-node-sub">map objects</text>
+            <text x="300" y="179" class="diagram-node-sub">road network</text>
+
+            <rect x="425" y="110" width="150" height="86" rx="4" class="diagram-node-box"></rect>
+            <text x="500" y="141" class="diagram-node-title">Graph</text>
+            <text x="500" y="163" class="diagram-node-sub">directional roads</text>
+            <text x="500" y="179" class="diagram-node-sub">weighted edges</text>
+
+            <rect x="625" y="55" width="165" height="86" rx="4" class="diagram-node-box"></rect>
+            <rect x="625" y="55" width="165" height="5" class="diagram-accent-bar"></rect>
+            <text x="707" y="86" class="diagram-node-title">TrafficController</text>
+            <text x="707" y="108" class="diagram-node-sub">vehicle creation</text>
+            <text x="707" y="124" class="diagram-node-sub">routing / simulation</text>
+
+            <rect x="625" y="190" width="165" height="86" rx="4" class="diagram-node-box"></rect>
+            <text x="707" y="221" class="diagram-node-title">Vehicle</text>
+            <text x="707" y="243" class="diagram-node-sub">state machine</text>
+            <text x="707" y="259" class="diagram-node-sub">movement / traffic rules</text>
+
+            <rect x="840" y="110" width="175" height="86" rx="4" class="diagram-node-box"></rect>
+            <text x="927" y="141" class="diagram-node-title">Frames / Steps</text>
+            <text x="927" y="163" class="diagram-node-sub">state changes</text>
+            <text x="927" y="179" class="diagram-node-sub">rendered by JavaFX</text>
+
+            <line x1="175" y1="153" x2="225" y2="153" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+            <line x1="375" y1="153" x2="425" y2="153" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+            <line x1="575" y1="153" x2="625" y2="100" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+            <line x1="707" y1="141" x2="707" y2="190" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+            <line x1="790" y1="232" x2="840" y2="181" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+            <line x1="840" y1="126" x2="790" y2="126" class="diagram-edge" marker-end="url(#diagram-arrow)"></line>
+
+            <text x="600" y="85" class="diagram-branch-label">routes</text>
+            <text x="817" y="219" class="diagram-branch-label">updates</text>
+          </svg>
+        </div>
+
+        <div class="architecture-note">
+          <strong>Design decision:</strong> two-way roads are represented as two
+          directional <code>OneWayRoad</code> objects internally. That lets the
+          routing system reason about directional movement using the same road
+          abstraction instead of maintaining a separate routing model for two-way
+          streets.
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>Modeling the road network</h2>
+          <span class="count">03 / 05</span>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-number">01 / ROAD MODEL</div>
+            <h3>Directional roads</h3>
+            <p>
+              One-way roads store direction, lane count, speed limit, input status,
+              vehicle membership, and grid position. Roads can be rotated and their
+              graphics are updated to match the new direction.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">02 / TWO-WAY MODEL</div>
+            <h3>Composed lanes</h3>
+            <p>
+              A two-way road contains opposing one-way lanes. Rotating the road
+              updates both directional components, keeping the underlying model
+              consistent with the visual representation.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">03 / MAP OBJECTS</div>
+            <h3>More than roads</h3>
+            <p>
+              The grid also models buildings, parking lots, crosswalks, hazards,
+              intersections, stop signs, stop lights, and roundabouts.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">04 / GROUPING</div>
+            <h3>Connected road structures</h3>
+            <p>
+              Adjacent compatible road tiles can be grouped into larger connected
+              structures, while multi-lane road segments share a
+              <code>MultiLaneConnect</code> container.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-caption">// A two-way road is decomposed into directional lanes</div>
+        <div class="code-block">
+<pre><code>this.left  = new OneWayRoad(Orientation.HORIZONTAL, Direction.LEFT);
+this.right = new OneWayRoad(Orientation.HORIZONTAL, Direction.RIGHT);
+
+...
+
+if (direction == Direction.RIGHT) {
+    left.rotateRoad(Direction.LEFT);
+    right.rotateRoad(Direction.RIGHT);
+}</code></pre>
+        </div>
+
+        <p class="closing">
+          This representation also makes the graph-building stage more direct:
+          vehicles ultimately traverse directional road segments rather than
+          treating a two-way street as an undirected edge.
+        </p>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>Routing & simulation</h2>
+          <span class="count">04 / 05</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            Before simulation begins, <code>Grid.gridToGraph()</code> turns the
+            constructed road network into an adjacency matrix. Traversal follows
+            outgoing one-way roads and identifies intersections, entrances, and
+            destination roads as graph nodes.
+          </p>
+          <p>
+            Edge weights incorporate the road speed limit. Each road tile contributes
+            a cost based on the difference between the maximum supported speed and
+            that road's speed limit, so lower-speed roads become more expensive during
+            route selection.
+          </p>
+          <p>
+            Vehicles then run a modified Dijkstra implementation over that graph.
+            The resulting path is converted back into road directions so the vehicle
+            knows when it should continue straight, turn, or enter an intersection
+            control.
+          </p>
+        </div>
+
+        <div class="algorithm-grid">
+          <article class="algorithm">
+            <h3>Dijkstra routing</h3>
+            <p>
+              Array-based shortest-path search selects the next lowest-cost node and
+              reconstructs the route using a predecessor array.
+            </p>
+          </article>
+          <article class="algorithm">
+            <h3>Graph weighting</h3>
+            <p>
+              Road speed limits affect traversal cost, allowing route selection to
+              account for the designed characteristics of the map.
+            </p>
+          </article>
+          <article class="algorithm">
+            <h3>Path reconstruction</h3>
+            <p>
+              Graph coordinates are converted into cardinal directions that drive
+              the vehicle's movement and turning behavior.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-caption">// Route search is performed against the generated graph</div>
+        <div class="code-block">
+<pre><code>public void findPath(int[][] graph, ArrayList&lt;GridObject&gt; intersections) {
+    modifiedDjikstras(graph, intersections, startRoadID, endRoadID);
+}
+
+private void modifiedDjikstras(
+        int[][] graph,
+        ArrayList&lt;GridObject&gt; intersections,
+        int start,
+        int end) {
+
+    // Select the closest unvisited node,
+    // relax adjacent edges, then reconstruct
+    // the route through the predecessor array.
+}</code></pre>
+        </div>
+
+        <h3 class="detail-body" style="font-family:var(--font-display);font-size:22px;margin-top:42px;">
+          Vehicle state machine
+        </h3>
+
+        <p class="detail-body">
+          Vehicle behavior is modeled as explicit states rather than one continuous
+          movement routine. A vehicle can be waiting to spawn, moving forward,
+          stopped at an intersection, turning, moving through a roundabout, or
+          reaching its destination.
+        </p>
+
+        <div class="state-flow" aria-label="Vehicle state flow">
+          <span class="state">NOT_SPAWNED</span>
+          <span class="state-arrow">→</span>
+          <span class="state">FORWARD</span>
+          <span class="state-arrow">→</span>
+          <span class="state">STOPPED_FORWARD</span>
+          <span class="state-arrow">→</span>
+          <span class="state">TURNING</span>
+          <span class="state-arrow">→</span>
+          <span class="state">FORWARD</span>
+          <span class="state-arrow">→</span>
+          <span class="state">DESTINATION_REACHED</span>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-number">TRAFFIC CONTROL</div>
+            <h3>Traffic lights</h3>
+            <p>
+              Stop lights maintain separate directional queues and cycle through
+              green, yellow, and red phases using configurable timing values.
+              Queued vehicles are released when their direction receives a green
+              phase.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">TRAFFIC CONTROL</div>
+            <h3>Stop signs</h3>
+            <p>
+              Vehicles approaching a stop sign are positioned at the stop line and
+              placed into a queue. Vehicles are released one at a time using the
+              intersection's wait timer.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">TRAFFIC CONTROL</div>
+            <h3>Roundabouts</h3>
+            <p>
+              Roundabouts track available positions and queued vehicles, preventing
+              conflicting vehicles from occupying the same simulated entry/exit
+              positions.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">VEHICLE BEHAVIOR</div>
+            <h3>Collision avoidance</h3>
+            <p>
+              Vehicles examine nearby cars, calculate following distances, and
+              decelerate when another vehicle is too close or directly ahead.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-caption">// Vehicle movement is driven by explicit state transitions</div>
+        <div class="code-block">
+<pre><code>switch (state) {
+    case NOT_SPAWNED:
+        // wait until the vehicle's scheduled entry time
+        break;
+
+    case FORWARD:
+        // move, inspect intersections and controls,
+        // then accelerate or decelerate
+        break;
+
+    case STOPPED_FORWARD:
+    case STOPPED_TURNING:
+        // remain at the controlled stopping point
+        break;
+
+    case TURNING:
+        // rotate toward the next cardinal direction
+        break;
+
+    case ROUND_ABOUT_GO:
+        // advance through the occupied roundabout path
+        break;
+}</code></pre>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="section-head">
+          <h2>Simulation output</h2>
+          <span class="count">05 / 05</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            The simulation is represented as a sequence of <code>Frame</code>
+            objects. Each frame contains <code>Step</code> objects describing an
+            object's previous and new state. This gives the visualization layer a
+            concrete sequence of changes to render rather than requiring the UI to
+            implement the simulation logic itself.
+          </p>
+          <p>
+            JavaFX renders those frames on a separate simulation thread while UI
+            changes are marshalled through <code>Platform.runLater</code>. Vehicle
+            graphics are updated according to their current position, dimensions,
+            direction, and vehicle type.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// Simulation data pipeline</p>
+          <svg class="diagram-svg" viewBox="0 0 1040 245" role="img" aria-label="Simulation frame pipeline">
+            <defs>
+              <marker id="pipeline-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="35" y="75" width="180" height="82" rx="4" class="diagram-node-box"></rect>
+            <text x="125" y="106" class="diagram-node-title">Vehicle /</text>
+            <text x="125" y="126" class="diagram-node-title">Intersection ticks</text>
+            <text x="125" y="146" class="diagram-node-sub">state changes</text>
+
+            <rect x="285" y="75" width="180" height="82" rx="4" class="diagram-node-box"></rect>
+            <text x="375" y="106" class="diagram-node-title">Step</text>
+            <text x="375" y="129" class="diagram-node-sub">old object → new object</text>
+            <text x="375" y="146" class="diagram-node-sub">change record</text>
+
+            <rect x="535" y="75" width="180" height="82" rx="4" class="diagram-node-box"></rect>
+            <rect x="535" y="75" width="180" height="5" class="diagram-accent-bar"></rect>
+            <text x="625" y="106" class="diagram-node-title">Frame</text>
+            <text x="625" y="129" class="diagram-node-sub">steps for one tick</text>
+            <text x="625" y="146" class="diagram-node-sub">simulation timeline</text>
+
+            <rect x="785" y="75" width="220" height="82" rx="4" class="diagram-node-box"></rect>
+            <text x="895" y="106" class="diagram-node-title">JavaFX display</text>
+            <text x="895" y="129" class="diagram-node-sub">vehicles + signals</text>
+            <text x="895" y="146" class="diagram-node-sub">statistics + suggestions</text>
+
+            <line x1="215" y1="116" x2="285" y2="116" class="diagram-edge" marker-end="url(#pipeline-arrow)"></line>
+            <line x1="465" y1="116" x2="535" y2="116" class="diagram-edge" marker-end="url(#pipeline-arrow)"></line>
+            <line x1="715" y1="116" x2="785" y2="116" class="diagram-edge" marker-end="url(#pipeline-arrow)"></line>
+          </svg>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="value">Trip</div>
+            <div class="label">Average trip time</div>
+          </div>
+          <div class="stat">
+            <div class="value">Wait</div>
+            <div class="label">Average intersection wait</div>
+          </div>
+          <div class="stat">
+            <div class="value">Max</div>
+            <div class="label">Maximum intersection wait</div>
+          </div>
+          <div class="stat">
+            <div class="value">Min</div>
+            <div class="label">Minimum intersection wait</div>
+          </div>
+        </div>
+
+        <div class="architecture-note">
+          <strong>Rush-hour mode:</strong> the controller reduces the interval between
+          vehicle spawns and adjusts vehicle following/acceleration parameters,
+          creating a denser traffic scenario without changing the underlying road
+          network.
+        </div>
+
+        <div class="detail-actions">
+          <a href="#" aria-label="Replace with FlowLogic GitHub repository">View source on GitHub ↗</a>
+          <a href="../index.html#projects">More projects</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>FlowLogic · Java / JavaFX traffic simulation</p>
+      <p><a href="../index.html">Dylan Mitchell</a></p>
+    </div>
+  </footer>
+</body>
+</html>
