@@ -1,64 +1,498 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>XINU OS Extensions — Dylan Mitchell</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
-<style>
-:root{--bg:#e9ebe6;--panel:#f5f5f1;--ink:#1b1f23;--soft:#4a5158;--line:#1b1f23;--accent:#3457d5;--warn:#e8a33d;--warnsoft:#fbead2;--max:1100px;--gap:24px;--mono:"IBM Plex Mono",monospace;--sans:"IBM Plex Sans",sans-serif;--display:"Space Grotesk",sans-serif}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6}a{color:inherit}.container{width:min(var(--max),calc(100% - 40px));margin:auto}
-header{border-bottom:1px solid var(--line);background:rgba(245,245,241,.9);backdrop-filter:blur(8px);position:sticky;top:0;z-index:20}.nav{min-height:66px;display:flex;align-items:center;justify-content:space-between}.brand{font:700 1rem var(--display);text-decoration:none;letter-spacing:-.03em}nav{display:flex;gap:22px;font:.78rem var(--mono)}nav a{text-decoration:none}nav a:hover{text-decoration:underline;text-underline-offset:4px}
-main{padding:64px 0 90px}.back{display:inline-block;margin-bottom:36px;font:.75rem var(--mono);color:var(--soft);text-decoration:none}.hero{max-width:900px;padding-bottom:60px}.eyebrow,.meta,.label{font:.72rem var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--accent)}h1,h2,h3{font-family:var(--display);line-height:1.08;letter-spacing:-.04em;margin:0}h1{font-size:clamp(3.2rem,9vw,6.8rem);margin:10px 0 22px}h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:18px}h3{font-size:1.35rem}.lede{max-width:760px;font-size:clamp(1.05rem,2vw,1.3rem);color:var(--soft);margin:0 0 24px}.tags{display:flex;flex-wrap:wrap;gap:8px}.tags span{border:1px solid var(--line);padding:5px 9px;border-radius:999px;font:.68rem var(--mono);background:var(--panel)}
-section{padding:70px 0;border-top:1px solid var(--line)}.section-head{max-width:720px;margin-bottom:34px}.section-head p{color:var(--soft);max-width:680px}.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap)}.card{min-height:260px;padding:22px;background:var(--panel);border:1px solid var(--line);border-radius:4px}.meta{margin-bottom:16px}.card p,.feature span,.stat p,.takeaway p,.caption{color:var(--soft);font-size:.9rem}
-.diagram{border:1px solid var(--line);background:var(--panel);padding:18px;overflow-x:auto}.svg{width:100%;min-width:760px;display:block}.box{fill:var(--panel);stroke:var(--line);stroke-width:1.5}.bar{fill:var(--accent)}.title{font:600 15px "Space Grotesk";fill:var(--ink)}.sub{font:12px "IBM Plex Mono";fill:var(--soft)}.edge{stroke:var(--line);stroke-width:1.5;fill:none}.labelsvg{font:11px "IBM Plex Mono";fill:var(--accent)}
-.split{display:grid;grid-template-columns:1.05fr .95fr;gap:34px;align-items:start}.features{display:grid;gap:12px}.feature{background:var(--panel);border:1px solid var(--line);padding:18px 20px}.feature strong{font:600 1rem var(--display);display:block;margin-bottom:5px}
-.code{margin:0;padding:20px;overflow:auto;background:#171a1d;color:#f1f3ef;border:1px solid var(--line);border-radius:4px;font:.76rem/1.65 var(--mono);white-space:pre}.caption{margin-top:10px;font-size:.82rem}
-.flow{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:26px 0 8px}.state{border:1px solid var(--line);background:var(--panel);padding:10px 13px;font:.72rem var(--mono)}.arrow{font-family:var(--mono);color:var(--accent)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap);margin-top:30px}.stat{background:var(--panel);border:1px solid var(--line);padding:22px}.number{font:600 2rem var(--display);margin:5px 0 4px}.callout{margin-top:28px;padding:20px 22px;border-left:5px solid var(--warn);background:var(--warnsoft)}.takeaways{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}.takeaway{border-top:4px solid var(--accent);padding-top:15px}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}.button{display:inline-block;border:1px solid var(--line);padding:10px 14px;background:var(--panel);text-decoration:none;font:.74rem var(--mono)}.button.primary{background:var(--ink);color:var(--panel)}
-footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--soft);font:.72rem var(--mono)}
-@media(max-width:900px){.cards{grid-template-columns:repeat(2,1fr)}.split{grid-template-columns:1fr}.takeaways,.stats{grid-template-columns:1fr}}@media(max-width:600px){.container{width:calc(100% - 28px)}nav{display:none}main{padding-top:42px}h1{font-size:3.4rem}.cards{grid-template-columns:1fr}section{padding:52px 0}}
-</style>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="XINU OS Extensions — kernel-level extensions to the XINU operating system covering process creation, CPU scheduling, synchronization, deadlock detection, and memory management.">
+  <title>XINU OS Extensions — Dylan Mitchell</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #e9ebe6;
+      --panel: #f5f5f1;
+      --ink: #1b1f23;
+      --ink-soft: #4a5158;
+      --line: #1b1f23;
+      --accent: #3457d5;
+      --accent-soft: #dde3fb;
+      --warn: #e8a33d;
+      --warn-soft: #fbead2;
+      --radius: 4px;
+      --max-w: 1100px;
+      --gap: 24px;
+      --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 28px; }
+
+    .site-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 28px; max-width: var(--max-w); margin: 0 auto;
+    }
+    .site-header .mark {
+      font-family: var(--font-display); font-weight: 600; font-size: 20px;
+      text-decoration: none; letter-spacing: -0.01em;
+    }
+    .site-header nav a {
+      text-decoration: none; font-size: 15px; color: var(--ink-soft);
+      margin-left: 26px; border-bottom: 1px solid transparent;
+      padding-bottom: 2px; transition: border-color .15s ease, color .15s ease;
+    }
+    .site-header nav a:hover { color: var(--ink); border-color: var(--ink); }
+
+    .detail-header {
+      padding: 46px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+    .back-link {
+      display: inline-block; font-family: var(--font-mono); font-size: 13px;
+      text-decoration: none; color: var(--ink-soft); margin-bottom: 26px;
+    }
+    .back-link:hover { color: var(--ink); }
+    .detail-header .card-meta {
+      font-family: var(--font-mono); font-size: 13px; color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .detail-header h1 {
+      font-family: var(--font-display); font-size: clamp(38px, 6vw, 58px);
+      font-weight: 600; letter-spacing: -0.02em; margin: 0 0 16px;
+      line-height: 1.02;
+    }
+    .lede {
+      max-width: 72ch; color: var(--ink-soft); font-size: 19px; margin: 0 0 22px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .tags span {
+      font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line);
+      border-radius: 3px; padding: 3px 8px; background: var(--panel);
+    }
+
+    section.block { padding: 64px 0; }
+    .section-head {
+      display: flex; align-items: baseline; gap: 18px; margin: 0 0 30px;
+      border-top: 1px solid var(--line); padding-top: 14px;
+    }
+    .section-head h2 {
+      font-family: var(--font-display); font-size: 30px; font-weight: 600;
+      margin: 0; letter-spacing: -0.01em;
+    }
+    .section-head .count {
+      font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft);
+    }
+
+    .overview-grid {
+      display: grid; grid-template-columns: 1.45fr .8fr; gap: 46px; align-items: start;
+    }
+    .detail-body { max-width: 72ch; }
+    .detail-body h3 {
+      font-family: var(--font-display); font-size: 22px; margin: 34px 0 10px;
+    }
+    .detail-body p, .detail-body li { color: var(--ink-soft); font-size: 16.5px; }
+    .detail-body p { margin: 0 0 17px; }
+    .detail-body ul { padding-left: 20px; }
+    .detail-body p strong.lead-in {
+      font-family: var(--font-display); font-weight: 600; color: var(--ink);
+      font-size: 19px; display: block; margin-bottom: 6px;
+    }
+
+    .fact-panel {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .fact-panel h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 16px;
+    }
+    .fact { border-top: 1px solid #a7aba8; padding: 11px 0; }
+    .fact:first-of-type { border-top: 0; padding-top: 0; }
+    .fact-label {
+      display: block; font-family: var(--font-mono); font-size: 11px;
+      color: var(--accent); margin-bottom: 2px;
+    }
+    .fact-value { font-size: 15px; }
+
+    .diagram-wrap {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 30px 22px 22px;
+      margin: 32px 0 42px; overflow: hidden;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .02em; margin: 0 0 18px;
+    }
+    .diagram-svg { display: block; width: 100%; height: auto; min-width: 650px; }
+    .diagram-node-box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+    .diagram-accent-bar { fill: var(--accent); }
+    .diagram-node-title {
+      font-family: var(--font-display); font-weight: 600; font-size: 16px;
+      fill: var(--ink); text-anchor: middle;
+    }
+    .diagram-node-sub {
+      font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-soft);
+      text-anchor: middle;
+    }
+    .diagram-edge { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+    .diagram-arrowhead { fill: var(--ink); }
+    .diagram-branch-label {
+      font-family: var(--font-mono); font-size: 11px; fill: var(--accent);
+      text-anchor: middle;
+    }
+
+    .architecture-note {
+      background: var(--warn-soft); border: 1px solid var(--line);
+      padding: 15px 17px; font-size: 15px; margin-top: 26px;
+    }
+    .architecture-note strong { font-family: var(--font-display); }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+    }
+    .feature {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 21px; min-height: 185px;
+    }
+    .feature-number {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin-bottom: 12px; text-transform: uppercase;
+    }
+    .feature h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 8px;
+    }
+    .feature p { font-size: 15px; color: var(--ink-soft); margin: 0; }
+    .feature p code, .detail-body p code, .detail-body li code {
+      font-family: var(--font-mono); font-size: 0.92em; background: var(--bg);
+      border: 1px solid var(--line); border-radius: 3px; padding: 1px 5px;
+    }
+
+    .algorithm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin-top: 24px;
+    }
+    .algorithm {
+      border-top: 2px solid var(--ink); padding-top: 13px;
+    }
+    .algorithm h3 {
+      font-family: var(--font-display); font-size: 19px; margin: 0 0 7px;
+    }
+    .algorithm p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    .code-block {
+      background: var(--ink); color: #e9ebe6; border-radius: var(--radius);
+      padding: 18px 20px; margin: 28px 0; overflow-x: auto;
+    }
+    .code-block pre {
+      margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.5;
+    }
+    .code-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin: 30px 0 8px;
+    }
+    .detail-note {
+      font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft);
+      margin: 10px 0 0;
+    }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin: 28px 0;
+    }
+    .stat {
+      background: var(--panel); border: 1.5px solid var(--line);
+      padding: 18px;
+    }
+    .stat .value {
+      font-family: var(--font-display); font-size: 26px; font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .stat .label { color: var(--ink-soft); font-size: 13px; }
+    .stat p { font-size: 13.5px; color: var(--ink-soft); margin: 8px 0 0; }
+
+    .state-flow {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 26px 0 32px;
+    }
+    .state {
+      font-family: var(--font-mono); font-size: 11px;
+      border: 1px solid var(--line); background: var(--panel);
+      padding: 8px 10px; border-radius: 3px;
+    }
+    .state-arrow { color: var(--accent); font-family: var(--font-mono); }
+
+    .detail-actions {
+      margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap;
+    }
+    .detail-actions a {
+      text-decoration: none; font-size: 14px; border: 1px solid var(--line);
+      padding: 9px 16px; border-radius: var(--radius); background: var(--panel);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .detail-actions a:hover {
+      transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line); padding: 30px 0 60px; margin-top: 20px;
+    }
+    .site-footer .wrap {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .site-footer p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+    .site-footer a { text-decoration: none; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @media (max-width: 900px) {
+      .overview-grid { grid-template-columns: 1fr; gap: 30px; }
+      .algorithm-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .wrap { padding: 0 20px; }
+      .site-header { padding: 18px 20px; }
+      .site-header nav { display: none; }
+      section.block { padding: 48px 0; }
+      .feature-grid { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .detail-header h1 { font-size: 40px; }
+      .diagram-wrap { overflow-x: auto; }
+    }
+  </style>
 </head>
+
 <body>
-<header><div class="container nav"><a class="brand" href="../index.html">Dylan Mitchell</a><nav><a href="../index.html#projects">Projects</a><a href="../index.html#about">About</a><a href="../index.html#contact">Contact</a></nav></div></header>
-<main><div class="container">
-<a class="back" href="../index.html#projects">← Back to projects</a>
-<div class="hero"><div class="eyebrow">Project / Operating Systems</div><h1>XINU<br>OS Extensions</h1><p class="lede">Kernel-level extensions to the XINU operating system focused on process creation, CPU scheduling, synchronization, deadlock detection, and process-aware memory management.</p><div class="tags"><span>C</span><span>Operating Systems</span><span>Concurrency</span><span>Memory Management</span><span>Scheduling</span><span>Systems Programming</span></div></div>
+  <header class="site-header">
+    <a class="mark" href="../index.html">Dylan Mitchell</a>
+    <nav aria-label="Primary navigation">
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+      <a href="../index.html#contact">Contact</a>
+    </nav>
+  </header>
 
-<section><div class="section-head"><div class="eyebrow">01 / What I built</div><h2>Four kernel subsystems.</h2><p>I approached the work as a set of interacting operating-system mechanisms: creating processes, deciding which process runs, detecting resource cycles, and tracking memory owned by processes.</p></div>
-<div class="cards">
-<article class="card"><div class="meta">01 / Process</div><h3>Process Management</h3><p>Built process-creation variants that initialize process-table state, allocate and construct x86 stacks, establish parent relationships, and prepare processes for execution.</p><div class="caption">createv1 / createv2</div></article>
-<article class="card"><div class="meta">02 / Scheduler</div><h3>CPU Scheduling</h3><p>Extended rescheduling for CPU-bound, I/O-bound, and preempted processes while tracking time slices, response time, CPU usage, and context switches.</p><div class="caption">resched()</div></article>
-<article class="card"><div class="meta">03 / Synchronization</div><h3>Deadlock Detection</h3><p>Traversed process-to-semaphore and semaphore-to-process relationships to identify cycles in the resource-allocation graph and report the resulting cycle.</p><div class="caption">detect_deadlock()</div></article>
-<article class="card"><div class="meta">04 / Memory</div><h3>Memory Management</h3><p>Added process-owned allocation tracking around XINU's heap allocator, allowing allocations to be explicitly removed from a process's tracking list when freed.</p><div class="caption">gc_getmem / gc_freemem</div></article>
-</div></section>
+  <main>
+    <div class="wrap">
+      <header class="detail-header">
+        <a class="back-link" href="../index.html#projects">← Back to projects</a>
+        <div class="card-meta">PROJECT / OPERATING SYSTEMS</div>
+        <h1>XINU OS Extensions</h1>
+        <p class="lede">
+          Kernel-level extensions to the XINU operating system focused on process
+          creation, CPU scheduling, synchronization, deadlock detection, and
+          process-aware memory management.
+        </p>
+        <div class="tags" aria-label="Technologies">
+          <span>C</span>
+          <span>Operating Systems</span>
+          <span>Concurrency</span>
+          <span>Memory Management</span>
+          <span>Scheduling</span>
+          <span>Systems Programming</span>
+        </div>
+      </header>
 
-<section><div class="section-head"><div class="eyebrow">02 / Kernel architecture</div><h2>One kernel, many interacting states.</h2><p>Process creation establishes execution context; scheduling chooses among eligible processes; synchronization determines when processes can proceed; and memory management tracks resources throughout a process's lifetime.</p></div>
-<div class="diagram"><svg class="svg" viewBox="0 0 1000 440" aria-label="XINU architecture">
-<defs><marker id="a" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" class="edge"/></marker></defs>
-<rect x="30" y="30" width="210" height="76" class="box"/><rect x="30" y="30" width="7" height="76" class="bar"/><text x="55" y="60" class="title">Process Management</text><text x="55" y="84" class="sub">createv1 / createv2</text>
-<rect x="395" y="30" width="210" height="76" class="box"/><rect x="395" y="30" width="7" height="76" class="bar"/><text x="420" y="60" class="title">Process State</text><text x="420" y="84" class="sub">proctab / PR_READY</text>
-<rect x="760" y="30" width="210" height="76" class="box"/><rect x="760" y="30" width="7" height="76" class="bar"/><text x="785" y="60" class="title">Scheduler</text><text x="785" y="84" class="sub">resched / readylist</text>
-<path d="M240 68H395" class="edge" marker-end="url(#a)"/><path d="M605 68H760" class="edge" marker-end="url(#a)"/>
-<rect x="30" y="185" width="210" height="76" class="box"/><rect x="30" y="185" width="7" height="76" class="bar"/><text x="55" y="215" class="title">Synchronization</text><text x="55" y="239" class="sub">semaphores / waits</text>
-<rect x="395" y="185" width="210" height="76" class="box"/><rect x="395" y="185" width="7" height="76" class="bar"/><text x="420" y="215" class="title">Resource Graph</text><text x="420" y="239" class="sub">process ↔ semaphore</text>
-<rect x="760" y="185" width="210" height="76" class="box"/><rect x="760" y="185" width="7" height="76" class="bar"/><text x="785" y="215" class="title">Deadlock Detector</text><text x="785" y="239" class="sub">detect_deadlock()</text>
-<path d="M240 223H395" class="edge" marker-end="url(#a)"/><path d="M605 223H760" class="edge" marker-end="url(#a)"/>
-<rect x="205" y="340" width="210" height="62" class="box"/><rect x="205" y="340" width="7" height="62" class="bar"/><text x="230" y="367" class="title">Memory Ownership</text><text x="230" y="388" class="sub">gc_getmem / gc_freemem</text>
-<rect x="585" y="340" width="210" height="62" class="box"/><rect x="585" y="340" width="7" height="62" class="bar"/><text x="610" y="367" class="title">Process Lifetime</text><text x="610" y="388" class="sub">allocation → release</text>
-<path d="M500 106V185" class="edge" marker-end="url(#a)"/><path d="M500 261V340" class="edge" marker-end="url(#a)"/><path d="M415 371H585" class="edge" marker-end="url(#a)"/>
-</svg></div></section>
+      <!-- ============================= 01 — WHAT I BUILT ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>What I built</h2>
+          <span class="count">01 / 08</span>
+        </div>
 
-<section><div class="section-head"><div class="eyebrow">03 / Process management</div><h2>Constructing an executable process.</h2><p><code>createv1</code> and <code>createv2</code> validate the requested stack and priority, allocate stack memory, initialize the process-table entry, and manually construct the x86 stack frame expected by the context-switch mechanism.</p></div>
-<div class="split"><div class="features">
-<div class="feature"><strong>Stack constraints</strong><span>Stack sizes are clamped to XINU's limits and rounded before allocation.</span></div>
-<div class="feature"><strong>Process metadata</strong><span>Initializes state, priority, stack information, parent PID, descriptors, semaphore state, and message state.</span></div>
-<div class="feature"><strong>x86 execution context</strong><span>The initial stack is populated so a later context switch can restore registers and transfer control to the requested function.</span></div>
-<div class="feature"><strong>v1 → v2</strong><span>v2 requires positive priority and uses INITRETR; v1 also supports priority 0 as a parent-relative priority.</span></div>
-</div><div><pre class="code">/* Push arguments */
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Four kernel subsystems.</strong>
+            I approached the work as a set of interacting operating-system
+            mechanisms: creating processes, deciding which process runs,
+            detecting resource cycles, and tracking memory owned by processes.
+          </p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-number">01 / Process</div>
+            <h3>Process Management</h3>
+            <p>
+              Built process-creation variants that initialize process-table state,
+              allocate and construct x86 stacks, establish parent relationships,
+              and prepare processes for execution. (<code>createv1</code> /
+              <code>createv2</code>)
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">02 / Scheduler</div>
+            <h3>CPU Scheduling</h3>
+            <p>
+              Extended rescheduling for CPU-bound, I/O-bound, and preempted
+              processes while tracking time slices, response time, CPU usage,
+              and context switches. (<code>resched()</code>)
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">03 / Synchronization</div>
+            <h3>Deadlock Detection</h3>
+            <p>
+              Traversed process-to-semaphore and semaphore-to-process
+              relationships to identify cycles in the resource-allocation graph
+              and report the resulting cycle. (<code>detect_deadlock()</code>)
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">04 / Memory</div>
+            <h3>Memory Management</h3>
+            <p>
+              Added process-owned allocation tracking around XINU's heap
+              allocator, allowing allocations to be explicitly removed from a
+              process's tracking list when freed. (<code>gc_getmem</code> /
+              <code>gc_freemem</code>)
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================= 02 — KERNEL ARCHITECTURE ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Kernel architecture</h2>
+          <span class="count">02 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">One kernel, many interacting states.</strong>
+            Process creation establishes execution context; scheduling chooses
+            among eligible processes; synchronization determines when processes
+            can proceed; and memory management tracks resources throughout a
+            process's lifetime.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// subsystem relationships</p>
+          <svg class="diagram-svg" viewBox="0 0 1000 440" role="img" aria-label="XINU architecture: process management and process state connect to the scheduler; synchronization and the resource graph connect to the deadlock detector; both paths converge on memory ownership and process lifetime.">
+            <defs>
+              <marker id="arch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="30" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="30" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="55" y="60" class="diagram-node-title" text-anchor="start">Process Management</text>
+            <text x="55" y="84" class="diagram-node-sub" text-anchor="start">createv1 / createv2</text>
+
+            <rect x="395" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="395" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="420" y="60" class="diagram-node-title" text-anchor="start">Process State</text>
+            <text x="420" y="84" class="diagram-node-sub" text-anchor="start">proctab / PR_READY</text>
+
+            <rect x="760" y="30" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="760" y="30" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="785" y="60" class="diagram-node-title" text-anchor="start">Scheduler</text>
+            <text x="785" y="84" class="diagram-node-sub" text-anchor="start">resched / readylist</text>
+
+            <path d="M240 68H395" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+            <path d="M605 68H760" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+
+            <rect x="30" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="30" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="55" y="215" class="diagram-node-title" text-anchor="start">Synchronization</text>
+            <text x="55" y="239" class="diagram-node-sub" text-anchor="start">semaphores / waits</text>
+
+            <rect x="395" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="395" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="420" y="215" class="diagram-node-title" text-anchor="start">Resource Graph</text>
+            <text x="420" y="239" class="diagram-node-sub" text-anchor="start">process ↔ semaphore</text>
+
+            <rect x="760" y="185" width="210" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="760" y="185" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="785" y="215" class="diagram-node-title" text-anchor="start">Deadlock Detector</text>
+            <text x="785" y="239" class="diagram-node-sub" text-anchor="start">detect_deadlock()</text>
+
+            <path d="M240 223H395" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+            <path d="M605 223H760" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+
+            <rect x="205" y="340" width="210" height="62" rx="4" class="diagram-node-box"></rect>
+            <rect x="205" y="340" width="7" height="62" class="diagram-accent-bar"></rect>
+            <text x="230" y="367" class="diagram-node-title" text-anchor="start">Memory Ownership</text>
+            <text x="230" y="388" class="diagram-node-sub" text-anchor="start">gc_getmem / gc_freemem</text>
+
+            <rect x="585" y="340" width="210" height="62" rx="4" class="diagram-node-box"></rect>
+            <rect x="585" y="340" width="7" height="62" class="diagram-accent-bar"></rect>
+            <text x="610" y="367" class="diagram-node-title" text-anchor="start">Process Lifetime</text>
+            <text x="610" y="388" class="diagram-node-sub" text-anchor="start">allocation → release</text>
+
+            <path d="M500 106V185" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+            <path d="M500 261V340" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+            <path d="M415 371H585" class="diagram-edge" marker-end="url(#arch-arrow)"></path>
+          </svg>
+        </div>
+      </section>
+
+      <!-- ============================= 03 — PROCESS MANAGEMENT ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Process management</h2>
+          <span class="count">03 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Constructing an executable process.</strong>
+            <code>createv1</code> and <code>createv2</code> validate the requested
+            stack and priority, allocate stack memory, initialize the
+            process-table entry, and manually construct the x86 stack frame
+            expected by the context-switch mechanism.
+          </p>
+        </div>
+
+        <div class="overview-grid">
+          <div class="feature-grid" style="grid-template-columns: 1fr; gap: 14px;">
+            <div class="feature" style="min-height: auto;">
+              <h3>Stack constraints</h3>
+              <p>Stack sizes are clamped to XINU's limits and rounded before allocation.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Process metadata</h3>
+              <p>Initializes state, priority, stack information, parent PID, descriptors, semaphore state, and message state.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>x86 execution context</h3>
+              <p>The initial stack is populated so a later context switch can restore registers and transfer control to the requested function.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>v1 → v2</h3>
+              <p>v2 requires positive priority and uses <code>INITRETR</code>; v1 also supports priority 0 as a parent-relative priority.</p>
+            </div>
+          </div>
+
+          <div>
+            <p class="code-caption">// createv2(): building the initial stack frame</p>
+            <div class="code-block"><pre><code>/* Push arguments */
 a = (uint32 *)(&nargs + 1);
 a += nargs - 1;
 for ( ; nargs > 0 ; nargs--)
@@ -84,23 +518,87 @@ savsp = (uint32)saddr;
 pushsp = saddr;
 *--saddr = savsp; /* ebp */
 *--saddr = 0; /* esi */
-*--saddr = 0; /* edi */</pre><div class="caption">Representative excerpt from <code>createv2</code>: constructing the initial stack frame expected by <code>ctxsw</code>.</div></div></div></section>
+*--saddr = 0; /* edi */</code></pre></div>
+            <p class="detail-note">Representative excerpt from <code>createv2</code>: constructing the initial stack frame expected by <code>ctxsw</code>.</p>
+          </div>
+        </div>
+      </section>
 
-<section><div class="section-head"><div class="eyebrow">04 / CPU scheduling</div><h2>Scheduling based on why a process yielded the CPU.</h2><p><code>resched()</code> updates CPU accounting and adjusts priority according to whether the process was CPU-bound, I/O-bound, or preempted. A preempted process preserves its remaining time slice.</p></div>
-<div class="diagram"><svg class="svg" viewBox="0 0 1000 230">
-<defs><marker id="b" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" class="edge"/></marker></defs>
-<rect x="25" y="72" width="190" height="76" class="box"/><rect x="25" y="72" width="7" height="76" class="bar"/><text x="50" y="102" class="title">resched()</text><text x="50" y="126" class="sub">interrupts disabled</text>
-<path d="M215 110H310" class="edge" marker-end="url(#b)"/>
-<rect x="310" y="52" width="210" height="116" class="box"/><text x="335" y="82" class="title">Reschedule reason</text><text x="335" y="109" class="labelsvg">CPU_RESCHED</text><text x="335" y="133" class="labelsvg">IO_RESCHED</text><text x="335" y="157" class="labelsvg">PREEMPT_RESCHED</text>
-<path d="M520 82H610" class="edge" marker-end="url(#b)"/><path d="M520 110H610" class="edge" marker-end="url(#b)"/><path d="M520 138H610" class="edge" marker-end="url(#b)"/>
-<rect x="610" y="35" width="345" height="150" class="box"/><text x="635" y="64" class="title">Update process state</text><text x="635" y="91" class="sub">CPU → prio_cpu + reset slice</text><text x="635" y="117" class="sub">I/O → prio_io + reset slice</text><text x="635" y="143" class="sub">Preempt → preserve slice</text><text x="635" y="169" class="sub">enqueue → choose highest priority</text>
-</svg></div>
-<div class="split" style="margin-top:34px"><div class="features">
-<div class="feature"><strong>CPU accounting</strong><span>CPU time since the previous scheduling event is added to the process total.</span></div>
-<div class="feature"><strong>Adaptive priority</strong><span>CPU-bound and I/O-bound reschedules map priority through the scheduling table.</span></div>
-<div class="feature"><strong>Time-slice preservation</strong><span>Preempted processes keep their remaining time slice instead of restarting from a full quantum.</span></div>
-<div class="feature"><strong>Response tracking</strong><span>Ready-queue wait time and context-switch counts are recorded for the selected process.</span></div>
-</div><div><pre class="code">if (resched_reason == CPU_RESCHED) {
+      <!-- ============================= 04 — CPU SCHEDULING ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>CPU scheduling</h2>
+          <span class="count">04 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Scheduling based on why a process yielded the CPU.</strong>
+            <code>resched()</code> updates CPU accounting and adjusts priority
+            according to whether the process was CPU-bound, I/O-bound, or
+            preempted. A preempted process preserves its remaining time slice.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// reschedule decision path</p>
+          <svg class="diagram-svg" viewBox="0 0 1000 230" role="img" aria-label="resched() branches on reschedule reason, then updates process state accordingly">
+            <defs>
+              <marker id="sched-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="25" y="72" width="190" height="76" rx="4" class="diagram-node-box"></rect>
+            <rect x="25" y="72" width="7" height="76" class="diagram-accent-bar"></rect>
+            <text x="50" y="102" class="diagram-node-title" text-anchor="start">resched()</text>
+            <text x="50" y="126" class="diagram-node-sub" text-anchor="start">interrupts disabled</text>
+
+            <path d="M215 110H310" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
+
+            <rect x="310" y="52" width="210" height="116" rx="4" class="diagram-node-box"></rect>
+            <text x="335" y="82" class="diagram-node-title" text-anchor="start">Reschedule reason</text>
+            <text x="335" y="109" class="diagram-branch-label" text-anchor="start">CPU_RESCHED</text>
+            <text x="335" y="133" class="diagram-branch-label" text-anchor="start">IO_RESCHED</text>
+            <text x="335" y="157" class="diagram-branch-label" text-anchor="start">PREEMPT_RESCHED</text>
+
+            <path d="M520 82H610" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
+            <path d="M520 110H610" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
+            <path d="M520 138H610" class="diagram-edge" marker-end="url(#sched-arrow)"></path>
+
+            <rect x="610" y="35" width="345" height="150" rx="4" class="diagram-node-box"></rect>
+            <rect x="610" y="35" width="7" height="150" class="diagram-accent-bar"></rect>
+            <text x="635" y="64" class="diagram-node-title" text-anchor="start">Update process state</text>
+            <text x="635" y="91" class="diagram-node-sub" text-anchor="start">CPU → prio_cpu + reset slice</text>
+            <text x="635" y="117" class="diagram-node-sub" text-anchor="start">I/O → prio_io + reset slice</text>
+            <text x="635" y="143" class="diagram-node-sub" text-anchor="start">Preempt → preserve slice</text>
+            <text x="635" y="169" class="diagram-node-sub" text-anchor="start">enqueue → choose highest priority</text>
+          </svg>
+        </div>
+
+        <div class="overview-grid" style="margin-top: 34px;">
+          <div class="feature-grid" style="grid-template-columns: 1fr; gap: 14px;">
+            <div class="feature" style="min-height: auto;">
+              <h3>CPU accounting</h3>
+              <p>CPU time since the previous scheduling event is added to the process total.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Adaptive priority</h3>
+              <p>CPU-bound and I/O-bound reschedules map priority through the scheduling table.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Time-slice preservation</h3>
+              <p>Preempted processes keep their remaining time slice instead of restarting from a full quantum.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Response tracking</h3>
+              <p>Ready-queue wait time and context-switch counts are recorded for the selected process.</p>
+            </div>
+          </div>
+
+          <div>
+            <p class="code-caption">// resched(): applying the reschedule reason</p>
+            <div class="code-block"><pre><code>if (resched_reason == CPU_RESCHED) {
     ptold->prprio =
         sched_tab[ptold->prprio].prio_cpu;
     ptold->remaining_ts = 0;
@@ -117,22 +615,88 @@ else if (resched_reason == PREEMPT_RESCHED) {
 ptold->prstate = PR_READY;
 insert(currpid, readylist, ptold->prprio);
 
-currpid = dequeue(readylist);</pre><div class="caption">Representative scheduling logic from <code>resched()</code>.</div></div></div></section>
+currpid = dequeue(readylist);</code></pre></div>
+            <p class="detail-note">Representative scheduling logic from <code>resched()</code>.</p>
+          </div>
+        </div>
+      </section>
 
-<section><div class="section-head"><div class="eyebrow">05 / Synchronization & deadlock</div><h2>Following resources until a cycle appears.</h2><p>The detector follows dependencies between waiting processes and assigned semaphores. If traversal returns to its starting process, the resource graph contains a cycle and a deadlock is reported.</p></div>
-<div class="diagram"><svg class="svg" viewBox="0 0 1000 210">
-<defs><marker id="c" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" class="edge"/></marker></defs>
-<rect x="35" y="65" width="170" height="70" class="box"/><rect x="35" y="65" width="7" height="70" class="bar"/><text x="60" y="94" class="title">Process A</text><text x="60" y="117" class="sub">REQUEST_EDGE</text>
-<rect x="310" y="65" width="170" height="70" class="box"/><rect x="310" y="65" width="7" height="70" class="bar"/><text x="335" y="94" class="title">Semaphore 1</text><text x="335" y="117" class="sub">ASSIGN_EDGE</text>
-<rect x="585" y="65" width="170" height="70" class="box"/><rect x="585" y="65" width="7" height="70" class="bar"/><text x="610" y="94" class="title">Process B</text><text x="610" y="117" class="sub">REQUEST_EDGE</text>
-<rect x="825" y="65" width="140" height="70" class="box"/><rect x="825" y="65" width="7" height="70" class="bar"/><text x="850" y="94" class="title">Semaphore 2</text><text x="850" y="117" class="sub">held by A</text>
-<path d="M205 100H310" class="edge" marker-end="url(#c)"/><path d="M480 100H585" class="edge" marker-end="url(#c)"/><path d="M755 100H825" class="edge" marker-end="url(#c)"/><path d="M895 135C895 180 120 180 120 135" class="edge" marker-end="url(#c)"/><text x="232" y="87" class="labelsvg">requests</text><text x="505" y="87" class="labelsvg">held by</text><text x="772" y="87" class="labelsvg">requests</text><text x="430" y="202" class="labelsvg">cycle → deadlock</text>
-</svg></div>
-<div class="split" style="margin-top:34px"><div class="features">
-<div class="feature"><strong>Scan waiting processes</strong><span>The detector begins with processes represented by a request edge.</span></div>
-<div class="feature"><strong>Follow ownership</strong><span>Each requested semaphore is checked for an assignment edge to its current owner.</span></div>
-<div class="feature"><strong>Cycle detection</strong><span>Returning to the starting process identifies a cycle and triggers a deadlock report.</span></div>
-</div><div><pre class="code">current = start;
+      <!-- ============================= 05 — SYNCHRONIZATION & DEADLOCK ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Synchronization &amp; deadlock</h2>
+          <span class="count">05 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Following resources until a cycle appears.</strong>
+            The detector follows dependencies between waiting processes and
+            assigned semaphores. If traversal returns to its starting process,
+            the resource graph contains a cycle and a deadlock is reported.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// resource-allocation cycle</p>
+          <svg class="diagram-svg" viewBox="0 0 1000 210" role="img" aria-label="Process A requests Semaphore 1, held by Process B, which requests Semaphore 2, held by Process A — a cycle indicating deadlock">
+            <defs>
+              <marker id="deadlock-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="35" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="35" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="60" y="94" class="diagram-node-title" text-anchor="start">Process A</text>
+            <text x="60" y="117" class="diagram-node-sub" text-anchor="start">REQUEST_EDGE</text>
+
+            <rect x="310" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="310" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="335" y="94" class="diagram-node-title" text-anchor="start">Semaphore 1</text>
+            <text x="335" y="117" class="diagram-node-sub" text-anchor="start">ASSIGN_EDGE</text>
+
+            <rect x="585" y="65" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="585" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="610" y="94" class="diagram-node-title" text-anchor="start">Process B</text>
+            <text x="610" y="117" class="diagram-node-sub" text-anchor="start">REQUEST_EDGE</text>
+
+            <rect x="825" y="65" width="140" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="825" y="65" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="850" y="94" class="diagram-node-title" text-anchor="start">Semaphore 2</text>
+            <text x="850" y="117" class="diagram-node-sub" text-anchor="start">held by A</text>
+
+            <path d="M205 100H310" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
+            <path d="M480 100H585" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
+            <path d="M755 100H825" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
+            <path d="M895 135C895 180 120 180 120 135" class="diagram-edge" marker-end="url(#deadlock-arrow)"></path>
+
+            <text x="232" y="87" class="diagram-branch-label">requests</text>
+            <text x="505" y="87" class="diagram-branch-label">held by</text>
+            <text x="772" y="87" class="diagram-branch-label">requests</text>
+            <text x="430" y="202" class="diagram-branch-label">cycle → deadlock</text>
+          </svg>
+        </div>
+
+        <div class="overview-grid" style="margin-top: 34px;">
+          <div class="feature-grid" style="grid-template-columns: 1fr; gap: 14px;">
+            <div class="feature" style="min-height: auto;">
+              <h3>Scan waiting processes</h3>
+              <p>The detector begins with processes represented by a request edge.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Follow ownership</h3>
+              <p>Each requested semaphore is checked for an assignment edge to its current owner.</p>
+            </div>
+            <div class="feature" style="min-height: auto;">
+              <h3>Cycle detection</h3>
+              <p>Returning to the starting process identifies a cycle and triggers a deadlock report.</p>
+            </div>
+          </div>
+
+          <div>
+            <p class="code-caption">// detect_deadlock(): core traversal</p>
+            <div class="code-block"><pre><code>current = start;
 
 while (true) {
     if (process_edges[current].type
@@ -151,12 +715,65 @@ while (true) {
         cycle_found = true;
         break;
     }
-}</pre><div class="caption">Core traversal from <code>detect_deadlock()</code>: process → semaphore → owning process.</div></div></div></section>
+}</code></pre></div>
+            <p class="detail-note">Core traversal from <code>detect_deadlock()</code>: process → semaphore → owning process.</p>
+          </div>
+        </div>
+      </section>
 
-<section><div class="section-head"><div class="eyebrow">06 / Memory management</div><h2>Tracking ownership alongside allocation.</h2><p>The garbage-collection extension wraps XINU's existing heap allocator. Each successful allocation receives a tracking node in the current process's linked list; explicit frees remove the matching node and release the memory.</p></div>
-<div class="flow"><div class="state">gc_getmem()</div><div class="arrow">→</div><div class="state">getmem()</div><div class="arrow">→</div><div class="state">tracking node</div><div class="arrow">→</div><div class="state">process list</div><div class="arrow">→</div><div class="state">gc_freemem()</div><div class="arrow">→</div><div class="state">freemem()</div></div>
-<div class="stats"><div class="stat"><div class="label">Allocation</div><div class="number">2 steps</div><p>Allocate the requested block, then allocate a tracking node for ownership metadata.</p></div><div class="stat"><div class="label">Tracking</div><div class="number">1 list</div><p>Each process maintains a linked list of tracked allocations.</p></div><div class="stat"><div class="label">Release</div><div class="number">2 frees</div><p>Remove the tracking node and release the underlying memory block.</p></div></div>
-<div class="split" style="margin-top:34px"><div><pre class="code">gc_node->blockaddr = blockaddr;
+      <!-- ============================= 06 — MEMORY MANAGEMENT ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Memory management</h2>
+          <span class="count">06 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Tracking ownership alongside allocation.</strong>
+            The garbage-collection extension wraps XINU's existing heap
+            allocator. Each successful allocation receives a tracking node in
+            the current process's linked list; explicit frees remove the
+            matching node and release the memory.
+          </p>
+        </div>
+
+        <div class="state-flow" aria-label="Allocation and release flow">
+          <span class="state">gc_getmem()</span>
+          <span class="state-arrow">→</span>
+          <span class="state">getmem()</span>
+          <span class="state-arrow">→</span>
+          <span class="state">tracking node</span>
+          <span class="state-arrow">→</span>
+          <span class="state">process list</span>
+          <span class="state-arrow">→</span>
+          <span class="state">gc_freemem()</span>
+          <span class="state-arrow">→</span>
+          <span class="state">freemem()</span>
+        </div>
+
+        <div class="stats" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat">
+            <div class="label">Allocation</div>
+            <div class="value">2 steps</div>
+            <p>Allocate the requested block, then allocate a tracking node for ownership metadata.</p>
+          </div>
+          <div class="stat">
+            <div class="label">Tracking</div>
+            <div class="value">1 list</div>
+            <p>Each process maintains a linked list of tracked allocations.</p>
+          </div>
+          <div class="stat">
+            <div class="label">Release</div>
+            <div class="value">2 frees</div>
+            <p>Remove the tracking node and release the underlying memory block.</p>
+          </div>
+        </div>
+
+        <div class="overview-grid" style="grid-template-columns: 1fr 1fr;">
+          <div>
+            <p class="code-caption">// gc_getmem(): associating a block with its owner</p>
+            <div class="code-block"><pre><code>gc_node->blockaddr = blockaddr;
 gc_node->nbytes = nbytes;
 gc_node->next = NULL;
 
@@ -169,7 +786,12 @@ while (curr != NULL &&
        curr->blockaddr < blockaddr) {
     prev = curr;
     curr = curr->next;
-}</pre><div class="caption"><code>gc_getmem()</code> associates an allocated block with the process that requested it.</div></div><div><pre class="code">if (curr->blockaddr == blkaddr &&
+}</code></pre></div>
+            <p class="detail-note"><code>gc_getmem()</code> associates an allocated block with the process that requested it.</p>
+          </div>
+          <div>
+            <p class="code-caption">// gc_freemem(): removing the ownership record</p>
+            <div class="code-block"><pre><code>if (curr->blockaddr == blkaddr &&
     curr->nbytes == nbytes) {
 
     if (prev == NULL)
@@ -182,24 +804,133 @@ while (curr != NULL &&
             sizeof(struct gc_memblk));
 
     return OK;
-}</pre><div class="caption"><code>gc_freemem()</code> removes the matching ownership record before returning memory to the heap.</div></div></div>
-<div class="callout"><strong>Design principle:</strong> allocation and ownership are tracked together, giving the kernel a concrete record of which process owns each managed block.</div></section>
+}</code></pre></div>
+            <p class="detail-note"><code>gc_freemem()</code> removes the matching ownership record before returning memory to the heap.</p>
+          </div>
+        </div>
 
-<section><div class="section-head"><div class="eyebrow">07 / Testing & debugging</div><h2>Kernel changes require system-level validation.</h2><p>Kernel modifications can affect process state, scheduling behavior, and shared resources beyond the function being changed. Validation therefore focused on observable process behavior, scheduling measurements, and resource-graph outcomes.</p></div>
-<div class="diagram"><svg class="svg" viewBox="0 0 1000 190">
-<defs><marker id="d" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3z" class="edge"/></marker></defs>
-<rect x="20" y="60" width="170" height="70" class="box"/><rect x="20" y="60" width="7" height="70" class="bar"/><text x="45" y="89" class="title">Kernel change</text><text x="45" y="112" class="sub">modify subsystem</text>
-<rect x="225" y="60" width="170" height="70" class="box"/><rect x="225" y="60" width="7" height="70" class="bar"/><text x="250" y="89" class="title">Build / boot</text><text x="250" y="112" class="sub">run XINU</text>
-<rect x="430" y="60" width="170" height="70" class="box"/><rect x="430" y="60" width="7" height="70" class="bar"/><text x="455" y="89" class="title">Targeted test</text><text x="455" y="112" class="sub">state / behavior</text>
-<rect x="635" y="60" width="170" height="70" class="box"/><rect x="635" y="60" width="7" height="70" class="bar"/><text x="660" y="89" class="title">Measure</text><text x="660" y="112" class="sub">timing / output</text>
-<rect x="840" y="60" width="140" height="70" class="box"/><rect x="840" y="60" width="7" height="70" class="bar"/><text x="865" y="89" class="title">Refine</text><text x="865" y="112" class="sub">repeat</text>
-<path d="M190 95H225" class="edge" marker-end="url(#d)"/><path d="M395 95H430" class="edge" marker-end="url(#d)"/><path d="M600 95H635" class="edge" marker-end="url(#d)"/><path d="M805 95H840" class="edge" marker-end="url(#d)"/>
-</svg></div>
-<div class="stats"><div class="stat"><div class="label">Scheduling</div><div class="number">CPU + I/O</div><p>Evaluate behavior through CPU accounting, response time, and context-switch tracking.</p></div><div class="stat"><div class="label">Deadlock</div><div class="number">Cycles</div><p>Verify whether the resource graph contains a dependency cycle and inspect the reported cycle.</p></div><div class="stat"><div class="label">Memory</div><div class="number">Ownership</div><p>Use allocation tracking to validate managed heap behavior per process.</p></div></div></section>
+        <div class="architecture-note">
+          <strong>Design principle:</strong> allocation and ownership are tracked
+          together, giving the kernel a concrete record of which process owns
+          each managed block.
+        </div>
+      </section>
 
-<section><div class="section-head"><div class="eyebrow">08 / Engineering takeaways</div><h2>What the project demonstrates.</h2></div>
-<div class="takeaways"><div class="takeaway"><h3>State is the system.</h3><p>Operating-system behavior emerges from interactions between process state, queues, timers, resources, and execution context.</p></div><div class="takeaway"><h3>Concurrency needs structure.</h3><p>Scheduling and synchronization require explicit rules for when processes can run, wait, yield, and acquire resources.</p></div><div class="takeaway"><h3>Ownership matters.</h3><p>Tracking memory by process connects resource allocation to process lifetime and makes managed resources easier to reason about.</p></div></div>
-<div class="actions"><a class="button" href="../index.html#projects">← More projects</a></div></section>
-</div></main>
-<footer><div class="container">XINU OS Extensions · C · Operating Systems · Systems Programming</div></footer>
-</body></html>
+      <!-- ============================= 07 — TESTING & DEBUGGING ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Testing &amp; debugging</h2>
+          <span class="count">07 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            <strong class="lead-in">Kernel changes require system-level validation.</strong>
+            Kernel modifications can affect process state, scheduling behavior,
+            and shared resources beyond the function being changed. Validation
+            therefore focused on observable process behavior, scheduling
+            measurements, and resource-graph outcomes.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// validation loop</p>
+          <svg class="diagram-svg" viewBox="0 0 1000 190" role="img" aria-label="Kernel change, build and boot, targeted test, measure, refine — repeating validation loop">
+            <defs>
+              <marker id="test-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <rect x="20" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="20" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="45" y="89" class="diagram-node-title" text-anchor="start">Kernel change</text>
+            <text x="45" y="112" class="diagram-node-sub" text-anchor="start">modify subsystem</text>
+
+            <rect x="225" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="225" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="250" y="89" class="diagram-node-title" text-anchor="start">Build / boot</text>
+            <text x="250" y="112" class="diagram-node-sub" text-anchor="start">run XINU</text>
+
+            <rect x="430" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="430" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="455" y="89" class="diagram-node-title" text-anchor="start">Targeted test</text>
+            <text x="455" y="112" class="diagram-node-sub" text-anchor="start">state / behavior</text>
+
+            <rect x="635" y="60" width="170" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="635" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="660" y="89" class="diagram-node-title" text-anchor="start">Measure</text>
+            <text x="660" y="112" class="diagram-node-sub" text-anchor="start">timing / output</text>
+
+            <rect x="840" y="60" width="140" height="70" rx="4" class="diagram-node-box"></rect>
+            <rect x="840" y="60" width="7" height="70" class="diagram-accent-bar"></rect>
+            <text x="865" y="89" class="diagram-node-title" text-anchor="start">Refine</text>
+            <text x="865" y="112" class="diagram-node-sub" text-anchor="start">repeat</text>
+
+            <path d="M190 95H225" class="diagram-edge" marker-end="url(#test-arrow)"></path>
+            <path d="M395 95H430" class="diagram-edge" marker-end="url(#test-arrow)"></path>
+            <path d="M600 95H635" class="diagram-edge" marker-end="url(#test-arrow)"></path>
+            <path d="M805 95H840" class="diagram-edge" marker-end="url(#test-arrow)"></path>
+          </svg>
+        </div>
+
+        <div class="stats" style="grid-template-columns: repeat(3, 1fr);">
+          <div class="stat">
+            <div class="label">Scheduling</div>
+            <div class="value">CPU + I/O</div>
+            <p>Evaluate behavior through CPU accounting, response time, and context-switch tracking.</p>
+          </div>
+          <div class="stat">
+            <div class="label">Deadlock</div>
+            <div class="value">Cycles</div>
+            <p>Verify whether the resource graph contains a dependency cycle and inspect the reported cycle.</p>
+          </div>
+          <div class="stat">
+            <div class="label">Memory</div>
+            <div class="value">Ownership</div>
+            <p>Use allocation tracking to validate managed heap behavior per process.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= 08 — ENGINEERING TAKEAWAYS ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Engineering takeaways</h2>
+          <span class="count">08 / 08</span>
+        </div>
+
+        <div class="detail-body">
+          <p>What the project demonstrates.</p>
+        </div>
+
+        <div class="algorithm-grid">
+          <div class="algorithm">
+            <h3>State is the system.</h3>
+            <p>Operating-system behavior emerges from interactions between process state, queues, timers, resources, and execution context.</p>
+          </div>
+          <div class="algorithm">
+            <h3>Concurrency needs structure.</h3>
+            <p>Scheduling and synchronization require explicit rules for when processes can run, wait, yield, and acquire resources.</p>
+          </div>
+          <div class="algorithm">
+            <h3>Ownership matters.</h3>
+            <p>Tracking memory by process connects resource allocation to process lifetime and makes managed resources easier to reason about.</p>
+          </div>
+        </div>
+
+        <div class="detail-actions">
+          <a href="../index.html#projects">More projects</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>XINU OS Extensions · C / Operating Systems</p>
+      <p><a href="../index.html">Dylan Mitchell</a></p>
+    </div>
+  </footer>
+</body>
+</html>
