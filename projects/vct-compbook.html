@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="VCT-CompBook — a data pipeline and web app that ranks pro Valorant team compositions, archetypes and players by win rate, with sample sizes and confidence ranges.">
+  <title>VCT-CompBook — Pro Valorant Comp Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #e9ebe6;
+      --panel: #f5f5f1;
+      --ink: #1b1f23;
+      --ink-soft: #4a5158;
+      --line: #1b1f23;
+      --accent: #3457d5;
+      --accent-soft: #dde3fb;
+      --warn: #e8a33d;
+      --warn-soft: #fbead2;
+      --muted: #a7aba8;
+      --radius: 4px;
+      --max-w: 1100px;
+      --gap: 24px;
+      --font-display: "Space Grotesk", "Helvetica Neue", Arial, sans-serif;
+      --font-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+      --font-mono: "IBM Plex Mono", "SFMono-Regular", Consolas, monospace;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+      font-size: 17px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; }
+    img { max-width: 100%; display: block; }
+    code { font-family: var(--font-mono); font-size: .9em; }
+    .wrap { max-width: var(--max-w); margin: 0 auto; padding: 0 28px; }
+
+    .site-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 22px 28px; max-width: var(--max-w); margin: 0 auto;
+    }
+    .site-header .mark {
+      font-family: var(--font-display); font-weight: 600; font-size: 20px;
+      text-decoration: none; letter-spacing: -0.01em;
+    }
+    .site-header nav a {
+      text-decoration: none; font-size: 15px; color: var(--ink-soft);
+      margin-left: 26px; border-bottom: 1px solid transparent;
+      padding-bottom: 2px; transition: border-color .15s ease, color .15s ease;
+    }
+    .site-header nav a:hover { color: var(--ink); border-color: var(--ink); }
+
+    .detail-header {
+      padding: 46px 0 34px;
+      border-bottom: 1px solid var(--line);
+    }
+    .back-link {
+      display: inline-block; font-family: var(--font-mono); font-size: 13px;
+      text-decoration: none; color: var(--ink-soft); margin-bottom: 26px;
+    }
+    .back-link:hover { color: var(--ink); }
+    .detail-header .card-meta {
+      font-family: var(--font-mono); font-size: 13px; color: var(--accent);
+      margin-bottom: 10px;
+    }
+    .detail-header h1 {
+      font-family: var(--font-display); font-size: clamp(38px, 6vw, 58px);
+      font-weight: 600; letter-spacing: -0.02em; margin: 0 0 16px;
+      line-height: 1.02;
+    }
+    .lede {
+      max-width: 72ch; color: var(--ink-soft); font-size: 19px; margin: 0 0 22px;
+    }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 4px; }
+    .tags span {
+      font-family: var(--font-mono); font-size: 12px; border: 1px solid var(--line);
+      border-radius: 3px; padding: 3px 8px; background: var(--panel);
+    }
+
+    section.block { padding: 64px 0; }
+    .section-head {
+      display: flex; align-items: baseline; gap: 18px; margin: 0 0 30px;
+      border-top: 1px solid var(--line); padding-top: 14px;
+    }
+    .section-head h2 {
+      font-family: var(--font-display); font-size: 30px; font-weight: 600;
+      margin: 0; letter-spacing: -0.01em;
+    }
+    .section-head .count {
+      font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft);
+    }
+    .intro { max-width: 72ch; color: var(--ink-soft); margin: 0 0 8px; }
+
+    .overview-grid {
+      display: grid; grid-template-columns: 1.45fr .8fr; gap: 46px; align-items: start;
+    }
+    .detail-body { max-width: 72ch; }
+    .detail-body h3 {
+      font-family: var(--font-display); font-size: 22px; margin: 34px 0 10px;
+    }
+    .detail-body p, .detail-body li { color: var(--ink-soft); font-size: 16.5px; }
+    .detail-body p { margin: 0 0 17px; }
+    .detail-body ul { padding-left: 20px; }
+
+    .sub-head {
+      font-family: var(--font-display); font-size: 22px; margin: 46px 0 10px;
+    }
+
+    .fact-panel {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .fact-panel h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 16px;
+    }
+    .fact { border-top: 1px solid var(--muted); padding: 11px 0; }
+    .fact:first-of-type { border-top: 0; padding-top: 0; }
+    .fact-label {
+      display: block; font-family: var(--font-mono); font-size: 11px;
+      color: var(--accent); margin-bottom: 2px;
+    }
+    .fact-value { font-size: 15px; }
+
+    .diagram-wrap {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 30px 22px 22px;
+      margin: 32px 0 42px; overflow: hidden;
+    }
+    .diagram-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      text-transform: uppercase; letter-spacing: .02em; margin: 0 0 18px;
+    }
+    .diagram-svg { display: block; width: 100%; height: auto; min-width: 650px; }
+    .diagram-node-box { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+    .diagram-node-box.hub { fill: var(--accent-soft); }
+    .diagram-accent-bar { fill: var(--accent); }
+    .diagram-node-title {
+      font-family: var(--font-display); font-weight: 600; font-size: 16px;
+      fill: var(--ink); text-anchor: middle;
+    }
+    .diagram-node-sub {
+      font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-soft);
+      text-anchor: middle;
+    }
+    .diagram-edge { stroke: var(--ink); stroke-width: 1.5; fill: none; }
+    .diagram-bracket { stroke: var(--accent); stroke-width: 1.5; fill: none; }
+    .diagram-divider { stroke: var(--muted); stroke-width: 1; }
+    .diagram-arrowhead { fill: var(--ink); }
+    .diagram-branch-label {
+      font-family: var(--font-mono); font-size: 11px; fill: var(--accent);
+      text-anchor: middle;
+    }
+    .diagram-group-label {
+      font-family: var(--font-mono); font-size: 11.5px; fill: var(--accent);
+      letter-spacing: .03em;
+    }
+
+    /* win-rate chart */
+    .chart-axis { stroke: var(--muted); stroke-width: 1; }
+    .chart-mid { stroke: var(--ink-soft); stroke-width: 1; stroke-dasharray: 4 4; }
+    .chart-head {
+      font-family: var(--font-mono); font-size: 11.5px; fill: var(--ink-soft);
+    }
+    .chart-label {
+      font-family: var(--font-display); font-weight: 600; font-size: 15px; fill: var(--ink);
+    }
+    .chart-label-sub {
+      font-family: var(--font-mono); font-size: 11px; fill: var(--ink-soft);
+    }
+    .chart-range { stroke: var(--ink); stroke-width: 1.5; }
+    .chart-dot { fill: var(--accent); }
+    .chart-n {
+      font-family: var(--font-mono); font-size: 12.5px; fill: var(--ink); text-anchor: end;
+    }
+    .chart-row.hidden .chart-range { stroke: var(--muted); stroke-dasharray: 3 3; }
+    .chart-row.hidden .chart-dot { fill: var(--muted); }
+    .chart-row.hidden .chart-label,
+    .chart-row.hidden .chart-n { fill: var(--muted); }
+    .chart-note {
+      font-family: var(--font-mono); font-size: 11px; fill: var(--warn);
+    }
+    .chart-legend {
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink-soft);
+      margin: 14px 0 0;
+    }
+
+    .architecture-note {
+      background: var(--warn-soft); border: 1px solid var(--line);
+      padding: 15px 17px; font-size: 15px; margin-top: 26px;
+    }
+    .architecture-note strong { font-family: var(--font-display); }
+
+    .feature-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px;
+    }
+    .feature-grid.three { grid-template-columns: repeat(3, 1fr); }
+    .feature {
+      background: var(--panel); border: 1.5px solid var(--line);
+      border-radius: var(--radius); padding: 21px; min-height: 185px;
+    }
+    .feature-number {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin-bottom: 12px;
+    }
+    .feature h3 {
+      font-family: var(--font-display); font-size: 20px; margin: 0 0 8px;
+    }
+    .feature p { font-size: 15px; color: var(--ink-soft); margin: 0; }
+    .feature .chose {
+      font-family: var(--font-mono); font-size: 12.5px; color: var(--ink);
+      background: var(--accent-soft); border: 1px solid var(--line);
+      border-radius: 3px; display: inline-block; padding: 2px 8px; margin: 0 0 10px;
+    }
+
+    .algorithm-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px;
+      margin-top: 24px;
+    }
+    .algorithm {
+      border-top: 2px solid var(--ink); padding-top: 13px;
+    }
+    .algorithm h3 {
+      font-family: var(--font-display); font-size: 19px; margin: 0 0 7px;
+    }
+    .algorithm p { margin: 0; color: var(--ink-soft); font-size: 15px; }
+
+    .code-block {
+      background: var(--ink); color: #e9ebe6; border-radius: var(--radius);
+      padding: 18px 20px; margin: 28px 0; overflow-x: auto;
+    }
+    .code-block pre {
+      margin: 0; font-family: var(--font-mono); font-size: 13px; line-height: 1.5;
+    }
+    .code-caption {
+      font-family: var(--font-mono); font-size: 12px; color: var(--accent);
+      margin: 30px 0 8px;
+    }
+
+    .stats {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin: 28px 0;
+    }
+    .stat {
+      background: var(--panel); border: 1.5px solid var(--line);
+      padding: 18px; min-height: 112px;
+    }
+    .stat .value {
+      font-family: var(--font-display); font-size: 26px; font-weight: 600;
+      margin-bottom: 5px;
+    }
+    .stat .label { color: var(--ink-soft); font-size: 13px; }
+
+    .state-flow {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center;
+      margin: 26px 0 32px;
+    }
+    .state {
+      font-family: var(--font-mono); font-size: 11px;
+      border: 1px solid var(--line); background: var(--panel);
+      padding: 8px 10px; border-radius: 3px;
+    }
+    .state.good { background: var(--accent-soft); }
+    .state.bad { background: var(--warn-soft); }
+    .state-arrow { color: var(--accent); font-family: var(--font-mono); }
+
+
+    .closing {
+      border-top: 1px solid var(--line); padding-top: 22px; margin-top: 48px;
+      color: var(--ink-soft); font-size: 16px; max-width: 80ch;
+    }
+
+    .detail-actions {
+      margin-top: 34px; display: flex; gap: 14px; flex-wrap: wrap;
+    }
+    .detail-actions a {
+      text-decoration: none; font-size: 14px; border: 1px solid var(--line);
+      padding: 9px 16px; border-radius: var(--radius); background: var(--panel);
+      transition: transform .15s ease, box-shadow .15s ease;
+    }
+    .detail-actions a:hover {
+      transform: translate(-2px, -2px); box-shadow: 3px 3px 0 var(--ink);
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line); padding: 30px 0 60px; margin-top: 20px;
+    }
+    .site-footer .wrap {
+      display: flex; justify-content: space-between; align-items: baseline;
+      flex-wrap: wrap; gap: 10px;
+    }
+    .site-footer p { font-size: 13px; color: var(--ink-soft); margin: 0; }
+    .site-footer a { text-decoration: none; }
+    .site-footer a:hover { color: var(--accent); }
+
+    @media (max-width: 800px) {
+      .overview-grid { grid-template-columns: 1fr; gap: 30px; }
+      .algorithm-grid { grid-template-columns: 1fr; }
+      .feature-grid.three { grid-template-columns: 1fr 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 650px) {
+      .wrap { padding: 0 20px; }
+      .site-header { padding: 18px 20px; }
+      .site-header nav { display: none; }
+      section.block { padding: 48px 0; }
+      .feature-grid, .feature-grid.three { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: 1fr 1fr; }
+      .detail-header h1 { font-size: 40px; }
+      .diagram-wrap { overflow-x: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="site-header">
+    <a class="mark" href="../index.html">Dylan Mitchell</a>
+    <nav aria-label="Primary navigation">
+      <a href="../index.html#about">About</a>
+      <a href="../index.html#projects">Projects</a>
+      <a href="../index.html#experience">Experience</a>
+    </nav>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <header class="detail-header">
+        <a class="back-link" href="../index.html#projects">← Back to projects</a>
+        <div class="card-meta">PROJECT / ESPORTS DATA PIPELINE + ANALYTICS SITE</div>
+        <h1>VCT-CompBook</h1>
+        <p class="lede">
+          A data pipeline and web app that collects every tier-1 Valorant Champions
+          Tour match and ranks team compositions, comp archetypes and players by
+          win rate, filterable by map, event and patch, with every number shown
+          next to its sample size and a confidence range.
+        </p>
+        <div class="tags" aria-label="Technologies">
+          <span>Python</span>
+          <span>PostgreSQL</span>
+          <span>FastAPI</span>
+          <span>React</span>
+          <span>TypeScript</span>
+          <span>Docker</span>
+          <span>GitHub Actions</span>
+          <span>Data Engineering</span>
+          <span>Machine Learning</span>
+        </div>
+      </header>
+
+      <!-- ============================= 01 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>What I built</h2>
+          <span class="count">01 / 06</span>
+        </div>
+
+        <div class="overview-grid">
+          <div class="detail-body">
+            <p>
+              Copying what works in professional play is one of the fastest ways for
+              amateur and collegiate Valorant teams to improve, but finding out
+              <em>what</em> works is slow. Sites like vlr.gg, THESPIKE.GG and rib.gg
+              can show which comps a single team played, or whether a comp has ever
+              been run. None of them rank comps and archetypes by win rate across
+              every team on a map.
+            </p>
+            <p>
+              VCT-CompBook fills that gap. A scheduled pipeline pulls every completed
+              VCT match from vlr.gg into a PostgreSQL database, and the site
+              aggregates it into match pages, comp and archetype analysis, and player
+              rankings. It's built for coaches, players and analysts on developing
+              teams, and for fans who want to know why a comp keeps showing up.
+            </p>
+            <p>
+              The project touches most of what goes into a real data product:
+              ingestion against a rate-limited source, a layered relational schema,
+              data validation, a typed API, an interactive frontend, and enough
+              statistics to keep small samples from lying.
+            </p>
+          </div>
+
+          <aside class="fact-panel">
+            <h3>At a glance</h3>
+            <div class="fact">
+              <span class="fact-label">SOURCE</span>
+              <span class="fact-value">vlr.gg via self-hosted vlrggapi</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">PIPELINE</span>
+              <span class="fact-value">Python, scheduled in GitHub Actions</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">STORAGE</span>
+              <span class="fact-value">PostgreSQL (raw → normalized → analytics)</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">SERVING</span>
+              <span class="fact-value">FastAPI + React / TypeScript / Vite</span>
+            </div>
+            <div class="fact">
+              <span class="fact-label">STATS</span>
+              <span class="fact-value">Win rates with 95% Wilson intervals</span>
+            </div>
+          </aside>
+        </div>
+
+        <h3 class="sub-head">Three pages</h3>
+        <div class="algorithm-grid">
+          <article class="algorithm">
+            <h3>Matches</h3>
+            <p>
+              Recent VCT matches, filterable by event or team. Each match opens a
+              detail page with the map veto, a maps 1 / 2 / 3 / all toggle, each
+              team's comp, and per-player stats.
+            </p>
+          </article>
+          <article class="algorithm">
+            <h3>Analysis</h3>
+            <p>
+              Comps and archetypes on a chosen map, ranked by win rate and charted
+              with their confidence range, plus which teams played each one and
+              their record with it.
+            </p>
+          </article>
+          <article class="algorithm">
+            <h3>Players</h3>
+            <p>
+              Every player with their top agents, sortable by any stat. Filter by
+              event and agent to answer "who's the best Sova at Champions?"
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================= 02 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>System architecture</h2>
+          <span class="count">02 / 06</span>
+        </div>
+
+        <p class="intro">
+          The system is split into two halves that meet only at the database: a batch
+          pipeline that collects data on a schedule, and a web app that serves it.
+          A page view never calls vlr.gg, so the site stays fast and keeps working
+          when vlr.gg is slow or down, and each match is requested from vlr.gg once.
+        </p>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// Two halves, one database</p>
+          <svg class="diagram-svg" viewBox="0 0 1040 330" role="img" aria-label="Architecture: vlrggapi feeds a scheduled sync job, which writes to PostgreSQL. A FastAPI backend reads PostgreSQL and serves a React frontend.">
+            <defs>
+              <marker id="arch-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+                <polygon points="0 0, 8 4, 0 8" class="diagram-arrowhead"></polygon>
+              </marker>
+            </defs>
+
+            <!-- group brackets -->
+            <path d="M 20 62 L 20 52 L 600 52 L 600 62" class="diagram-bracket"></path>
+            <text x="20" y="40" class="diagram-group-label">BATCH PIPELINE · on a schedule</text>
+            <path d="M 440 268 L 440 278 L 1020 278 L 1020 268" class="diagram-bracket"></path>
+            <text x="1020" y="300" class="diagram-group-label" text-anchor="end">WEB APP · per page view</text>
+
+            <!-- nodes -->
+            <rect x="20" y="100" width="160" height="110" rx="4" class="diagram-node-box"></rect>
+            <text x="100" y="138" class="diagram-node-title">vlrggapi</text>
+            <text x="100" y="160" class="diagram-node-sub">self-hosted</text>
+            <text x="100" y="176" class="diagram-node-sub">Docker container</text>
+            <text x="100" y="192" class="diagram-node-sub">vlr.gg → JSON</text>
+
+            <rect x="230" y="100" width="160" height="110" rx="4" class="diagram-node-box"></rect>
+            <rect x="230" y="100" width="160" height="5" class="diagram-accent-bar"></rect>
+            <text x="310" y="138" class="diagram-node-title">Sync job</text>
+            <text x="310" y="160" class="diagram-node-sub">GitHub Actions cron</text>
+            <text x="310" y="176" class="diagram-node-sub">throttled + retries</text>
+            <text x="310" y="192" class="diagram-node-sub">parse / validate</text>
+
+            <rect x="440" y="80" width="160" height="150" rx="4" class="diagram-node-box hub"></rect>
+            <rect x="440" y="80" width="160" height="5" class="diagram-accent-bar"></rect>
+            <text x="520" y="114" class="diagram-node-title">PostgreSQL</text>
+            <line x1="456" y1="128" x2="584" y2="128" class="diagram-divider"></line>
+            <text x="520" y="150" class="diagram-node-sub">raw responses</text>
+            <text x="520" y="176" class="diagram-node-sub">normalized tables</text>
+            <text x="520" y="202" class="diagram-node-sub">analytics views</text>
+
+            <rect x="650" y="100" width="160" height="110" rx="4" class="diagram-node-box"></rect>
+            <text x="730" y="138" class="diagram-node-title">FastAPI</text>
+            <text x="730" y="160" class="diagram-node-sub">one router per page</text>
+            <text x="730" y="176" class="diagram-node-sub">filters → SQL</text>
+            <text x="730" y="192" class="diagram-node-sub">win rates + CIs</text>
+
+            <rect x="860" y="100" width="160" height="110" rx="4" class="diagram-node-box"></rect>
+            <rect x="860" y="100" width="160" height="5" class="diagram-accent-bar"></rect>
+            <text x="940" y="138" class="diagram-node-title">React</text>
+            <text x="940" y="160" class="diagram-node-sub">TypeScript + Vite</text>
+            <text x="940" y="176" class="diagram-node-sub">filters in the URL</text>
+            <text x="940" y="192" class="diagram-node-sub">tables + charts</text>
+
+            <!-- edges -->
+            <line x1="180" y1="155" x2="230" y2="155" class="diagram-edge" marker-end="url(#arch-arrow)"></line>
+            <line x1="390" y1="155" x2="440" y2="155" class="diagram-edge" marker-end="url(#arch-arrow)"></line>
+            <line x1="600" y1="155" x2="650" y2="155" class="diagram-edge" marker-end="url(#arch-arrow)"></line>
+            <line x1="810" y1="155" x2="860" y2="155" class="diagram-edge" marker-end="url(#arch-arrow)"></line>
+
+            <text x="205" y="143" class="diagram-branch-label">JSON</text>
+            <text x="415" y="143" class="diagram-branch-label">upsert</text>
+            <text x="625" y="143" class="diagram-branch-label">SQL</text>
+            <text x="835" y="143" class="diagram-branch-label">JSON</text>
+          </svg>
+        </div>
+
+        <div class="feature-grid three">
+          <article class="feature">
+            <div class="feature-number">LAYER 01 / RAW</div>
+            <h3>Store it as received</h3>
+            <p>
+              Every vlrggapi response is saved untouched in
+              <code>raw_responses</code>. After a parser fix, a
+              <code>reparse</code> command rebuilds every table offline without
+              sending vlr.gg a single request.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">LAYER 02 / NORMALIZED</div>
+            <h3>Relational tables</h3>
+            <p>
+              Events, matches, maps, players, rounds, team comps and veto steps,
+              all keyed on vlr.gg's own IDs so a repeated sync changes nothing
+              and a renamed player stays one person.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">LAYER 03 / ANALYTICS</div>
+            <h3>Views shaped for pages</h3>
+            <p>
+              <code>team_map_comps</code> and <code>player_agent_maps</code>
+              flatten the joins each page needs, so API queries stay short
+              <code>GROUP BY</code>s.
+            </p>
+          </article>
+        </div>
+
+        <div class="architecture-note">
+          <strong>Design decision:</strong> Postgres over SQLite, even though the
+          prototype started on SQLite. The sync job runs in GitHub Actions and the
+          API runs on a separate host. A single SQLite file would have to be shipped
+          between them after every sync, while both can connect to one hosted
+          Postgres database. Dev and production run the same engine through Docker
+          Compose, which avoids dialect bugs that only appear after deploy.
+        </div>
+      </section>
+
+      <!-- ============================= 03 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>The data pipeline</h2>
+          <span class="count">03 / 06</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            The pipeline runs as a single <code>vct-pipeline</code> command with
+            discrete steps. <code>discover</code> pages through vlr.gg's event list
+            and tracks tier-1 events (international leagues, Masters and Champions).
+            <code>sync</code> finds completed matches in those events that aren't
+            stored yet and fetches their full details: per-map player stats,
+            rounds and the map veto.
+          </p>
+          <p>
+            Completed matches never change, so each one is fetched exactly once.
+            An incremental run only has to answer one question: which completed
+            matches in tracked events are missing? The same code runs a slow
+            one-time backfill of past events and a frequent incremental sync.
+          </p>
+        </div>
+
+        <h3 class="sub-head">A match's path into the stats</h3>
+        <p class="intro">
+          A match only counts in any win rate after it's been stored raw, parsed,
+          and has passed its validation checks.
+        </p>
+
+        <div class="state-flow" aria-label="Match pipeline states">
+          <span class="state">SCHEDULED / LIVE</span>
+          <span class="state-arrow">→</span>
+          <span class="state">COMPLETED</span>
+          <span class="state-arrow">→</span>
+          <span class="state">FETCHING</span>
+          <span class="state-arrow">→</span>
+          <span class="state">STORED_RAW</span>
+          <span class="state-arrow">→</span>
+          <span class="state">PARSED</span>
+          <span class="state-arrow">→</span>
+          <span class="state good">IN_ANALYSIS</span>
+          <span class="state-arrow">/</span>
+          <span class="state bad">FLAGGED</span>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-number">RELIABILITY</div>
+            <h3>Rate limits &amp; backoff</h3>
+            <p>
+              vlrggapi caps detail endpoints at 20 requests per minute. The client
+              throttles itself below that, and on HTTP 429 it waits for the
+              <code>Retry-After</code> header before trying again.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">DATA QUALITY</div>
+            <h3>Validation</h3>
+            <p>
+              Every map is checked for five players per team, no missing agents,
+              and a round count that matches the score. Matches that fail are
+              flagged and kept out of the analysis until a fix and a reparse
+              correct them.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">DATA QUALITY</div>
+            <h3>Filling gaps</h3>
+            <p>
+              vlrggapi sometimes returns blank agents for a map. When that
+              happens, the parser fills them from the match's round logs instead
+              of dropping the map.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">OPERATIONS</div>
+            <h3>Sync log</h3>
+            <p>
+              Each run writes a <code>sync_runs</code> row with timings, events
+              checked, matches fetched and any error. It doubles as an audit log
+              and powers the site's "data updated X hours ago" label.
+            </p>
+          </article>
+        </div>
+
+        <div class="code-caption">// The same five agents always produce the same comp key and archetype</div>
+        <div class="code-block">
+<pre><code>def comp_key(agents: list[str]) -&gt; str:
+    # Order-independent: sorted alphabetically
+    return "-".join(sorted(a.lower() for a in agents))
+
+def archetype(agents: list[str], roles: dict[str, str]) -&gt; str:
+    # roles comes from seed/agent_roles.csv
+    n = Counter(roles[a] for a in agents)
+    return f"{n['duelist']}D-{n['initiator']}I-{n['controller']}C-{n['sentinel']}S"
+
+# ["Omen", "Jett", "Sova", "Killjoy", "Viper"]
+#   → comp_key  "jett-killjoy-omen-sova-viper"
+#   → archetype "1D-1I-2C-1S"   (double controller)</code></pre>
+        </div>
+
+        <p class="closing">
+          Storing both keys on one <code>team_maps</code> row gives two views of the
+          same data. Exact comps answer "what should we copy?" but have small samples.
+          Archetypes pool many comps and answer broader questions like "is double
+          controller good on Breeze?"
+        </p>
+      </section>
+
+      <!-- ============================= 04 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Keeping the stats honest</h2>
+          <span class="count">04 / 06</span>
+        </div>
+
+        <div class="detail-body">
+          <p>
+            The hardest design problem isn't collecting the data, it's presenting
+            it without misleading anyone. A comp that went 4–0 shows a 100% win rate
+            but says almost nothing. So every win rate on the site is shown with its
+            sample size and a 95% Wilson confidence interval, which behaves well at
+            small sample sizes and near 0% or 100%, where the textbook normal
+            approximation breaks down.
+          </p>
+          <p>
+            A minimum-maps filter (default 10) hides the noisiest rows, and users can
+            lower it to explore. Patch is a first-class filter too, because "all time"
+            can hide that a comp has been dead for two patches.
+          </p>
+        </div>
+
+        <div class="diagram-wrap">
+          <p class="diagram-caption">// Analysis view: archetypes on one map (illustrative numbers)</p>
+          <svg class="diagram-svg" viewBox="0 0 1040 330" role="img" aria-label="Example chart: archetypes ranked by win rate, each with a 95% confidence range and sample size. A 4-0 archetype shows 100% but a range of 51 to 100% and is hidden by the minimum-maps filter.">
+            <!-- headers -->
+            <text x="20" y="30" class="chart-head">ARCHETYPE</text>
+            <text x="340" y="30" class="chart-head" text-anchor="middle">0%</text>
+            <text x="620" y="30" class="chart-head" text-anchor="middle">50%</text>
+            <text x="900" y="30" class="chart-head" text-anchor="middle">100%</text>
+            <text x="1015" y="30" class="chart-head" text-anchor="end">MAPS</text>
+
+            <line x1="340" y1="45" x2="340" y2="300" class="chart-axis"></line>
+            <line x1="900" y1="45" x2="900" y2="300" class="chart-axis"></line>
+            <line x1="620" y1="45" x2="620" y2="300" class="chart-mid"></line>
+
+            <!-- row 1: 30/48 → 62% [48, 75] -->
+            <g class="chart-row">
+              <text x="20" y="76" class="chart-label">1D-2I-1C-1S</text>
+              <text x="20" y="93" class="chart-label-sub">standard</text>
+              <line x1="608.8" y1="80" x2="760" y2="80" class="chart-range"></line>
+              <line x1="608.8" y1="73" x2="608.8" y2="87" class="chart-range"></line>
+              <line x1="760" y1="73" x2="760" y2="87" class="chart-range"></line>
+              <circle cx="687.2" cy="80" r="7" class="chart-dot"></circle>
+              <text x="1015" y="85" class="chart-n">48</text>
+            </g>
+
+            <!-- row 2: 18/31 → 58% [41, 74] -->
+            <g class="chart-row">
+              <text x="20" y="128" class="chart-label">1D-1I-2C-1S</text>
+              <text x="20" y="145" class="chart-label-sub">double controller</text>
+              <line x1="569.6" y1="132" x2="754.4" y2="132" class="chart-range"></line>
+              <line x1="569.6" y1="125" x2="569.6" y2="139" class="chart-range"></line>
+              <line x1="754.4" y1="125" x2="754.4" y2="139" class="chart-range"></line>
+              <circle cx="664.8" cy="132" r="7" class="chart-dot"></circle>
+              <text x="1015" y="137" class="chart-n">31</text>
+            </g>
+
+            <!-- row 3: 11/22 → 50% [31, 69] -->
+            <g class="chart-row">
+              <text x="20" y="180" class="chart-label">2D-1I-1C-1S</text>
+              <text x="20" y="197" class="chart-label-sub">double duelist</text>
+              <line x1="513.6" y1="184" x2="726.4" y2="184" class="chart-range"></line>
+              <line x1="513.6" y1="177" x2="513.6" y2="191" class="chart-range"></line>
+              <line x1="726.4" y1="177" x2="726.4" y2="191" class="chart-range"></line>
+              <circle cx="620" cy="184" r="7" class="chart-dot"></circle>
+              <text x="1015" y="189" class="chart-n">22</text>
+            </g>
+
+            <!-- row 4: 8/17 → 47% [26, 69] -->
+            <g class="chart-row">
+              <text x="20" y="232" class="chart-label">1D-2I-2C-0S</text>
+              <text x="20" y="249" class="chart-label-sub">no sentinel</text>
+              <line x1="485.6" y1="236" x2="726.4" y2="236" class="chart-range"></line>
+              <line x1="485.6" y1="229" x2="485.6" y2="243" class="chart-range"></line>
+              <line x1="726.4" y1="229" x2="726.4" y2="243" class="chart-range"></line>
+              <circle cx="603.2" cy="236" r="7" class="chart-dot"></circle>
+              <text x="1015" y="241" class="chart-n">17</text>
+            </g>
+
+            <!-- row 5: 4/4 → 100% [51, 100], below min maps -->
+            <g class="chart-row hidden">
+              <text x="20" y="284" class="chart-label">0D-2I-2C-1S</text>
+              <text x="20" y="301" class="chart-note">hidden at min maps = 10</text>
+              <line x1="625.6" y1="288" x2="900" y2="288" class="chart-range"></line>
+              <line x1="625.6" y1="281" x2="625.6" y2="295" class="chart-range"></line>
+              <line x1="900" y1="281" x2="900" y2="295" class="chart-range"></line>
+              <circle cx="900" cy="288" r="7" class="chart-dot"></circle>
+              <text x="1015" y="293" class="chart-n">4</text>
+            </g>
+          </svg>
+          <p class="chart-legend">Dot: observed win rate · Line: 95% Wilson range · The 4–0 row looks
+            best but its range spans 51–100%, so it says less than the 30–18 row at the top.</p>
+        </div>
+
+        <div class="code-caption">// api/stats.py: Wilson score interval</div>
+        <div class="code-block">
+<pre><code>def wilson(wins: int, n: int, z: float = 1.96) -&gt; tuple[float, float]:
+    if n == 0:
+        return (0.0, 1.0)
+    p = wins / n
+    denom  = 1 + z**2 / n
+    center = p + z**2 / (2 * n)
+    margin = z * sqrt(p * (1 - p) / n + z**2 / (4 * n**2))
+    return ((center - margin) / denom, (center + margin) / denom)
+
+wilson(4, 4)    # → (0.51, 1.00)   a 4–0 comp
+wilson(30, 48)  # → (0.48, 0.75)</code></pre>
+        </div>
+
+        <div class="code-caption">// Comp analysis is plain SQL over the analytics view (psycopg)</div>
+        <div class="code-block">
+<pre><code>SELECT comp_key, archetype,
+       COUNT(*)         AS maps,
+       SUM(won::int)    AS wins
+FROM   team_map_comps
+WHERE  map = %(map)s
+  AND  (%(patch)s::text IS NULL OR patch = %(patch)s)
+GROUP  BY comp_key, archetype
+HAVING COUNT(*) &gt;= %(min_maps)s
+ORDER  BY SUM(won::int)::float / COUNT(*) DESC;</code></pre>
+        </div>
+
+        <div class="stats">
+          <div class="stat">
+            <div class="value">95%</div>
+            <div class="label">Wilson confidence range on every win rate</div>
+          </div>
+          <div class="stat">
+            <div class="value">10 maps</div>
+            <div class="label">Default minimum sample, user-adjustable</div>
+          </div>
+          <div class="stat">
+            <div class="value">&lt; 500 ms</div>
+            <div class="label">Target for any API filter combination</div>
+          </div>
+          <div class="stat">
+            <div class="value">&lt; 2 s</div>
+            <div class="label">Target page load on broadband</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================= 05 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Design decisions</h2>
+          <span class="count">05 / 06</span>
+        </div>
+
+        <p class="intro">
+          I wrote a full design document before building the web app. A few of the
+          tradeoffs that shaped it:
+        </p>
+
+        <div class="feature-grid" style="margin-top:26px;">
+          <article class="feature">
+            <div class="feature-number">DECISION 01 / DATA SOURCE</div>
+            <h3>Where does match data come from?</h3>
+            <div class="chose">Self-hosted vlrggapi</div>
+            <p>
+              vlrggapi already turns vlr.gg match pages into JSON, including per-map
+              stats, vetoes and rounds. Writing my own scraper would duplicate that,
+              and Riot's official API is built around player match history, not VCT
+              broadcasts. The public instance is down, so it runs in Docker.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">DECISION 02 / FRESHNESS</div>
+            <h3>How does the data stay current?</h3>
+            <div class="chose">Scheduled incremental sync</div>
+            <p>
+              Fetching on every page view would be slow and hammer vlr.gg. VCT
+              results don't need to be live, so a GitHub Actions workflow runs every
+              few hours on match days, free for a public repo and with its history
+              next to the code.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">DECISION 03 / STATE</div>
+            <h3>Where do filters live?</h3>
+            <div class="chose">In the URL query string</div>
+            <p>
+              Filters survive a refresh, work with the back button, and any view can
+              be bookmarked or shared. That also covers "saved views" without user
+              accounts, so the site stays read-only and stores no personal data.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">DECISION 04 / QUERIES</div>
+            <h3>ORM or plain SQL?</h3>
+            <div class="chose">Plain SQL with psycopg</div>
+            <p>
+              Almost every query is an aggregation, which reads most clearly as SQL.
+              Schema changes still go through Alembic migrations, with raw SQL inside
+              each one.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">DECISION 05 / SCOPE</div>
+            <h3>Which events count?</h3>
+            <div class="chose">Tier 1 only</div>
+            <p>
+              The point is to learn from the top level, so mixing in lower tiers would
+              blur the results. Challengers can be added later as a separate filter.
+            </p>
+          </article>
+
+          <article class="feature">
+            <div class="feature-number">DECISION 06 / RANKING</div>
+            <h3>Who is the "best" player?</h3>
+            <div class="chose">Sortable by any stat</div>
+            <p>
+              "Best" depends on what you care about, so every column sorts. Rating is
+              the default, and a minimum-rounds filter stops one great map from
+              topping the list.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <!-- ============================= 06 ============================= -->
+      <section class="block">
+        <div class="section-head">
+          <h2>Beyond the core</h2>
+          <span class="count">06 / 06</span>
+        </div>
+
+        <p class="intro">
+          With the three main pages working, I added two deeper analysis views
+          that go past raw win rates.
+        </p>
+
+        <div class="feature-grid" style="margin-top:26px;">
+          <article class="feature">
+            <div class="feature-number">ANALYSIS / 01</div>
+            <h3>Team-strength-adjusted comp value</h3>
+            <p>
+              Raw comp win rates are skewed because strong teams make their comps
+              look good. This view controls for team strength to estimate what the
+              comp itself adds.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-number">ANALYSIS / 02</div>
+            <h3>Patch trends</h3>
+            <p>
+              See how a comp's pick rate and win rate changed across patches, so it's
+              obvious when a comp rose or fell out of the meta.
+            </p>
+          </article>
+        </div>
+
+        <div class="detail-actions">
+          <a href="https://github.com/dmitch319/VCT-CompBook" target="_blank" rel="noopener">View source on GitHub ↗</a>
+          <a href="../index.html#projects">More projects</a>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="wrap">
+      <p>VCT-CompBook · Python / PostgreSQL / FastAPI / React · Data from vlr.gg via vlrggapi</p>
+      <p><a href="../index.html">Dylan Mitchell</a></p>
+    </div>
+  </footer>
+</body>
+</html>
